@@ -6,7 +6,7 @@
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
   <meta name="theme-color" content="#070d19" />
-  <title>Nano Gym Tracker PRO v1.9.0</title>
+  <title>Nano Gym Tracker PRO v1.9.1</title>
   <link rel="manifest" href="manifest.webmanifest" />
   <link rel="icon" type="image/png" sizes="192x192" href="icons/icon-192.png" />
   <link rel="apple-touch-icon" href="icons/icon-192.png" />
@@ -138,7 +138,7 @@
       <div class="brand-box">
         <div class="mini-avatar-wrap" id="header-mini-avatar" onclick="switchMainTab('rpg')" title="Ver Perfil RPG"></div>
         <div>
-          <h1>⚡ Nano Gym PRO <span style="font-size: 0.66rem; color: var(--gold);">v1.9.0</span></h1>
+          <h1>⚡ Nano Gym PRO <span style="font-size: 0.66rem; color: var(--gold);">v1.9.1</span></h1>
           <div style="font-size: 0.64rem; color: var(--text-muted);" id="header-lvl-badge">Nv. 1 • Atleta</div>
         </div>
       </div>
@@ -410,7 +410,7 @@
   <!-- MODAL LOGROS -->
   <div class="modal" id="modal-achievements">
     <div class="modal-card">
-      <div style="font-size:1.05rem; font-weight:800; color:var(--gold); margin-bottom:6px;">🏅 Salón de la Fama PRO v1.9.0</div>
+      <div style="font-size:1.05rem; font-weight:800; color:var(--gold); margin-bottom:6px;">🏅 Salón de la Fama PRO v1.9.1</div>
       <p style="font-size:0.7rem; color:var(--text-muted); margin-bottom:10px;">Toca los logros de sobrecarga (+25% a +100%) para desplegar la lista completa de ejercicios que ya los superaron.</p>
       
       <div style="background:rgba(16,185,129,0.12); border:1px solid var(--success); border-radius:12px; padding:12px; margin-bottom:12px; text-align:center;">
@@ -429,7 +429,7 @@
   <!-- MODAL RESPALDO -->
   <div class="modal" id="modal-backup">
     <div class="modal-card">
-      <div style="font-size:1.05rem; font-weight:800; color:var(--primary); margin-bottom:8px;">💾 Respaldo y Fusión Aditiva v1.9.0</div>
+      <div style="font-size:1.05rem; font-weight:800; color:var(--primary); margin-bottom:8px;">💾 Respaldo y Fusión Aditiva v1.9.1</div>
       <div id="storage-status" style="font-size:0.72rem; padding:8px; border-radius:10px; background:#0e172a; border:1px solid var(--card-border); margin-bottom:10px;"></div>
       <p style="font-size:0.72rem; color:var(--text-muted); margin-bottom:12px;">Descarga tus datos completos (incluyendo Avatar y Nivel RPG) o fusiona un JSON previo. Puedes importar el respaldo de Nano y luego el de Maka sin perder datos de ninguno.</p>
       <button class="save-btn" style="width:100%; margin-bottom:8px;" onclick="exportData()">📥 Descargar Respaldo JSON</button>
@@ -2627,6 +2627,7 @@
             if (impU.selectedVariants) Object.assign(currentData[u].selectedVariants, impU.selectedVariants);
             if (impU.avatar) Object.assign(currentData[u].avatar, impU.avatar);
             if (impU.vouchers) currentData[u].vouchers = impU.vouchers;
+            if (Array.isArray(impU.achievements)) currentData[u].achievements = Array.from(new Set([...(currentData[u].achievements || []), ...impU.achievements]));
             if (impU.claimedVouchers) currentData[u].claimedVouchers = Array.from(new Set([...currentData[u].claimedVouchers, ...impU.claimedVouchers]));
             if (impU.customSlots && u === 'userCustom') currentData[u].customSlots = impU.customSlots;
 
@@ -2664,7 +2665,7 @@
         const n = Object.keys((currentData[u] && currentData[u].sessionLog) || {}).length;
         return n > 0 ? `${(currentData.userNames && currentData.userNames[u]) || u}: ${n} sesiones` : null;
       }).filter(Boolean).join("\n");
-      alert("✅ ¡Datos fusionados con éxito en v1.9.0!\n" + (resumen || "") + (storageOK ? "" : "\n\n⚠️ Ojo: este navegador no guarda datos. Abre la app en Chrome."));
+      alert("✅ ¡Datos fusionados con éxito en v1.9.1!\n" + (resumen || "") + (storageOK ? "" : "\n\n⚠️ Ojo: este navegador no guarda datos. Abre la app en Chrome."));
       try { renderAll(); } catch (err) { console.error(err); }
       updateStorageStatus();
       closeModal('backup');
