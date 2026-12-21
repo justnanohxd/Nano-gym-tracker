@@ -1,0 +1,51 @@
+🏋️ *Nano Gym Tracker PRO 2.0* ya está disponible
+
+📲 *Link de la app:* https://justnanohxd.github.io/Nano-gym-tracker/
+Ábranlo en Chrome y toquen "Agregar a la pantalla principal". Desde ahí queda como app y se actualiza sola.
+Si ya la tienen instalada, ciérrenla y ábranla de nuevo para recibir la 2.0.
+
+*📲 Ahora es una app de verdad*
+• Vive en un link fijo, ya no hay que abrir el archivo de WhatsApp. Cada archivo nuevo partía vacío y por eso se perdían datos.
+• Se instala desde Chrome y se actualiza sola.
+
+*🛟 Datos más seguros*
+• Respaldo automático: al tocar "Guardar Sesión Oficial" se descarga un respaldo a Descargas (se puede apagar en ⚙️ Datos).
+• Aviso rojo si el navegador no está guardando.
+• Nunca guarda vacío encima de tus datos y hace una copia interna antes de cargar un respaldo.
+• Cargar respaldo se puede repetir, y si el botón no abre tus archivos, puedes pegar el texto.
+• Al cargar un respaldo ya no se pierden los logros.
+• En ⚙️ Datos ves cuántas sesiones tienes guardadas.
+
+*📖 Enciclopedia nueva*
+• Cada ejercicio tiene un dibujo de cómo se hace y 4 pasos de técnica.
+
+*🆕 Ejercicios nuevos*
+• Hip thrust sentado en máquina (Día 2).
+• Sentadilla con barra (Día 2).
+• Sentadilla en máquina de palanca (Día 2).
+• Elevación de talones de pie en máquina de palanca (Día 2).
+
+*⚡ Registro más rápido*
+• Botón "Igual que la última vez": copia lo de la sesión anterior y solo corriges lo que cambió.
+• La app abre en el día que te toca según tu última sesión.
+
+*📊 Tu progreso*
+• Historial y récords de cada ejercicio (botón 📜): mejor peso, más reps, 1RM estimado y todas las veces que lo hiciste.
+• Resumen de la semana o el mes en Analítica: días entrenados, kilos movidos, cambio por grupo muscular y ejercicios que quedaron sin hacer.
+• El gráfico semanal ahora usa semanas reales, de lunes a domingo.
+
+*📤 Compartir*
+• Botón "Compartir sesión" para mandar tu entrenamiento por WhatsApp. También desde el calendario.
+
+*🗑️ Calendario*
+• Ahora puedes borrar una sesión guardada por error.
+
+*🔧 Arreglos*
+• Un borrador pausado ya no aparece la semana siguiente.
+• Editar una sesión pasada abre el día correcto, con el ejercicio que usaste.
+• Si desmarcas un ejercicio al editar, se borra.
+• Si la app queda abierta de un día para otro, la fecha se actualiza sola.
+• Kilos movidos corregidos: dominadas y elevación de rodillas ya no suman el peso corporal, y las mancuernas "por lado" cuentan las dos.
+• Se quitaron las calorías estimadas de fuerza, y el cardio ahora parte en blanco.
+
+💡 Si venías usando el archivo de WhatsApp: abre el link, instálala y carga tu último respaldo en ⚙️ Datos.

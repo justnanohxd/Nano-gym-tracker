@@ -6,7 +6,7 @@
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
   <meta name="theme-color" content="#070d19" />
-  <title>Nano Gym Tracker PRO v1.11.0</title>
+  <title>Nano Gym Tracker PRO v2.0.0</title>
   <link rel="manifest" href="manifest.webmanifest" />
   <link rel="icon" type="image/png" sizes="192x192" href="icons/icon-192.png" />
   <link rel="apple-touch-icon" href="icons/icon-192.png" />
@@ -138,7 +138,7 @@
       <div class="brand-box">
         <div class="mini-avatar-wrap" id="header-mini-avatar" onclick="switchMainTab('rpg')" title="Ver Perfil RPG"></div>
         <div>
-          <h1>⚡ Nano Gym PRO <span style="font-size: 0.66rem; color: var(--gold);">v1.11.0</span></h1>
+          <h1>⚡ Nano Gym PRO <span style="font-size: 0.66rem; color: var(--gold);">v2.0.0</span></h1>
           <div style="font-size: 0.64rem; color: var(--text-muted);" id="header-lvl-badge">Nv. 1 • Atleta</div>
         </div>
       </div>
@@ -438,7 +438,7 @@
   <!-- MODAL LOGROS -->
   <div class="modal" id="modal-achievements">
     <div class="modal-card">
-      <div style="font-size:1.05rem; font-weight:800; color:var(--gold); margin-bottom:6px;">🏅 Salón de la Fama PRO v1.11.0</div>
+      <div style="font-size:1.05rem; font-weight:800; color:var(--gold); margin-bottom:6px;">🏅 Salón de la Fama PRO v2.0.0</div>
       <p style="font-size:0.7rem; color:var(--text-muted); margin-bottom:10px;">Toca los logros de sobrecarga (+25% a +100%) para desplegar la lista completa de ejercicios que ya los superaron.</p>
       
       <div style="background:rgba(16,185,129,0.12); border:1px solid var(--success); border-radius:12px; padding:12px; margin-bottom:12px; text-align:center;">
@@ -457,7 +457,7 @@
   <!-- MODAL RESPALDO -->
   <div class="modal" id="modal-backup">
     <div class="modal-card">
-      <div style="font-size:1.05rem; font-weight:800; color:var(--primary); margin-bottom:8px;">💾 Respaldo y Fusión Aditiva v1.11.0</div>
+      <div style="font-size:1.05rem; font-weight:800; color:var(--primary); margin-bottom:8px;">💾 Respaldo y Fusión Aditiva v2.0.0</div>
       <div id="storage-status" style="font-size:0.72rem; padding:8px; border-radius:10px; background:#0e172a; border:1px solid var(--card-border); margin-bottom:10px;"></div>
       <p style="font-size:0.72rem; color:var(--text-muted); margin-bottom:12px;">Descarga tus datos completos (incluyendo Avatar y Nivel RPG) o fusiona un JSON previo. Puedes importar el respaldo de Nano y luego el de Maka sin perder datos de ninguno.</p>
       <label style="display:flex; gap:8px; align-items:center; font-size:0.74rem; margin-bottom:10px; padding:8px; border-radius:10px; background:#0e172a; border:1px solid var(--card-border);">
@@ -1122,7 +1122,7 @@
       if (s.includes("corp") || s.includes("libre")) return 0;
       let isLb = s.includes("lb");
       let isPerSide = s.includes("c/l") || s.includes("lado");
-      if (isPerSide) s = s.replace(/c\/l/g, " ").replace(/por lado|lado/g, " "); // v1.11.0: "c/l" ya no se confunde con dos pesos
+      if (isPerSide) s = s.replace(/c\/l/g, " ").replace(/por lado|lado/g, " "); // v2.0.0: "c/l" ya no se confunde con dos pesos
 
       if (s.includes("/")) {
         let parts = s.split("/");
@@ -1144,7 +1144,7 @@
       return val;
     }
 
-    // v1.11.0: en ejercicios con peso corporal se registran reps, no kilos (no suman al tonelaje)
+    // v2.0.0: en ejercicios con peso corporal se registran reps, no kilos (no suman al tonelaje)
     function isBodyweightExercise(name) { return /Dominadas|Vertical Knee Raise/i.test(name || ""); }
     function exerciseLoadKg(name, weightStr, isDual) { return isBodyweightExercise(name) ? 0 : parseWeightToKg(weightStr, isDual); }
     function recomputeStoredVolumes(u) {
@@ -1458,7 +1458,7 @@
       autoSetDate = `${yyyy}-${mm}-${dd}`;
     }
     let autoSetDate = null;
-    // v1.11.0: si la app quedó abierta desde otro día, al volver se pone la fecha de hoy
+    // v2.0.0: si la app quedó abierta desde otro día, al volver se pone la fecha de hoy
     document.addEventListener("visibilitychange", () => {
       if (document.visibilityState !== "visible" || editingHistoricDate) return;
       const field = document.getElementById("session-date");
@@ -1503,7 +1503,7 @@
       renderSlots();
     }
 
-    // v1.11.0: un borrador solo vale para la fecha en que se pausó
+    // v2.0.0: un borrador solo vale para la fecha en que se pausó
     function getDraftForCurrentDate(u) {
       const dr = (u.sessionDrafts && u.sessionDrafts[`day_${currentRoutineDay}`]) || null;
       if (!dr) return null;
@@ -2299,7 +2299,7 @@
       container.innerHTML = html || "<p style='color:#64748b; font-size:0.8rem; text-align:center;'>No se encontraron ejercicios con ese criterio.</p>";
     }
 
-    /* ===== v1.11.0: registro rápido, historial y récords, compartir y resumen del período ===== */
+    /* ===== v2.0.0: registro rápido, historial y récords, compartir y resumen del período ===== */
     function escHtml(s) { return String(s == null ? "" : s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c])); }
     function ymdLocal(dt) { return `${dt.getFullYear()}-${String(dt.getMonth() + 1).padStart(2, '0')}-${String(dt.getDate()).padStart(2, '0')}`; }
     const WEEKDAYS_SHORT = ["dom", "lun", "mar", "mié", "jue", "vie", "sáb"];
@@ -2535,7 +2535,7 @@
       alert(`🗑️ Sesión del ${fmtDateLong(dateStr)} borrada.`);
     }
 
-    // v1.11.0: al abrir, muestra el día que sigue según la última sesión
+    // v2.0.0: al abrir, muestra el día que sigue según la última sesión
     function pickStartingRoutineDay() {
       if (currentUser === 'userCustom') return currentRoutineDay;
       const log = getData()[currentUser].sessionLog || {};
@@ -2848,7 +2848,7 @@
       const u = getData()[currentUser];
       const totalAll = calculateAllTimeTonnage(u);
 
-      // v1.11.0: semanas reales de lunes a domingo (las últimas 6, incluida la actual)
+      // v2.0.0: semanas reales de lunes a domingo (las últimas 6, incluida la actual)
       const weekLabels = [];
       const weekVolumes = [];
       for (let off = -5; off <= 0; off++) {
@@ -3135,7 +3135,7 @@
         const n = Object.keys((currentData[u] && currentData[u].sessionLog) || {}).length;
         return n > 0 ? `${(currentData.userNames && currentData.userNames[u]) || u}: ${n} sesiones` : null;
       }).filter(Boolean).join("\n");
-      alert("✅ ¡Datos fusionados con éxito en v1.11.0!\n" + (resumen || "") + (storageOK ? "" : "\n\n⚠️ Ojo: este navegador no guarda datos. Abre la app en Chrome."));
+      alert("✅ ¡Datos fusionados con éxito en v2.0.0!\n" + (resumen || "") + (storageOK ? "" : "\n\n⚠️ Ojo: este navegador no guarda datos. Abre la app en Chrome."));
       try { renderAll(); } catch (err) { console.error(err); }
       updateStorageStatus();
       closeModal('backup');
@@ -3156,7 +3156,7 @@
       checkStorage();
       try { if (navigator.storage && navigator.storage.persist) navigator.storage.persist().catch(() => {}); } catch (e) {}
       setTodayDate();
-      // v1.11.0: corrige una vez los kilos guardados (peso corporal y "por lado")
+      // v2.0.0: corrige una vez los kilos guardados (peso corporal y "por lado")
       try {
         const data = getData();
         if (data._volFix !== 2) { ALL_USERS.forEach(k => { if (data[k]) recomputeStoredVolumes(data[k]); }); data._volFix = 2; saveData(data); }
