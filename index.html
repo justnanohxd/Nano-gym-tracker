@@ -186,7 +186,7 @@
       <div class="stats-row">
         <div><div class="stats-val" id="month-streak">0 / 12</div>Sesión Ciclo</div>
         <div><div class="stats-val" id="total-tonnage-all">0 T</div>Tonelaje Total</div>
-        <div><div class="stats-val" id="total-calories-live">0 kcal</div>Quemadas Hoy</div>
+        <div><div class="stats-val" id="total-calories-live">0 kg</div>Kilos Hoy</div>
       </div>
     </div>
 
@@ -311,9 +311,9 @@
           <option value="bici_normal">🚴‍♂️ Bicicleta Normal (Exterior)</option>
         </select>
         <div style="display:grid; grid-template-columns:1fr 1fr 1fr; gap:6px; margin: 10px 0;">
-          <div><label style="font-size:0.68rem; color:var(--text-muted);">Minutos</label><input type="number" id="cardio-min" class="input-box" value="18"></div>
-          <div><label style="font-size:0.68rem; color:var(--text-muted);">Distancia (km)</label><input type="number" step="0.1" id="cardio-km" class="input-box" value="1.47"></div>
-          <div><label style="font-size:0.68rem; color:var(--text-muted);">Kcal Quemadas</label><input type="number" id="cardio-kcal" class="input-box" value="117"></div>
+          <div><label style="font-size:0.68rem; color:var(--text-muted);">Minutos</label><input type="number" id="cardio-min" class="input-box" placeholder="ej. 20"></div>
+          <div><label style="font-size:0.68rem; color:var(--text-muted);">Distancia (km)</label><input type="number" step="0.1" id="cardio-km" class="input-box" placeholder="ej. 1.5"></div>
+          <div><label style="font-size:0.68rem; color:var(--text-muted);">Kcal Quemadas</label><input type="number" id="cardio-kcal" class="input-box" placeholder="del reloj"></div>
         </div>
         <button class="save-btn" style="width:100%; margin-top:6px;" onclick="saveCardioSession()">Guardar Sesión de Cardio</button>
       </div>
@@ -347,6 +347,7 @@
           <div id="cal-day-workout-summary" style="font-size:0.72rem; color:#cbd5e1; margin:6px 0;"></div>
 
           <button id="btn-edit-past-session" class="save-btn" style="width:100%; padding:8px; font-size:0.75rem; margin-bottom:8px; display:none;" onclick="loadPastSessionToEdit()">✏️ Modificar / Editar Sesión de este Día</button>
+          <button id="btn-delete-past-session" class="btn-secondary" style="width:100%; padding:8px; font-size:0.75rem; margin-bottom:8px; display:none; color:#f87171; border-color:#7f1d1d;" onclick="deleteSessionForDay(selectedCalDay)">🗑️ Borrar sesión de este día</button>
           <button id="btn-share-past-session" class="btn-secondary" style="width:100%; padding:8px; font-size:0.75rem; margin-bottom:8px; display:none;" onclick="shareSessionSummary(selectedCalDay)">📤 Compartir resumen de este día</button>
 
           <div class="control-row-cal">
@@ -387,12 +388,12 @@
         <div id="period-summary"></div>
       </div>
       <div class="exercise-card">
-        <strong style="color:var(--primary); font-size:0.85rem;">📊 Volumen Total Semanal Real (Tonnage por Semana)</strong>
-        <p style="font-size:0.7rem; color:var(--text-muted); margin-bottom:6px;">Suma real de kilos movilizados en cada bloque de 3 sesiones.</p>
+        <strong style="color:var(--primary); font-size:0.85rem;">📊 Kilos Movidos por Semana</strong>
+        <p style="font-size:0.7rem; color:var(--text-muted); margin-bottom:6px;">Semanas de lunes a domingo; la fecha es el lunes de cada semana.</p>
         <div class="canvas-wrapper"><canvas id="weeklyVolumeCanvas" height="170"></canvas></div>
       </div>
       <div class="exercise-card">
-        <strong style="color:var(--primary); font-size:0.85rem;">🔥 Resumen Metabólico Total</strong>
+        <strong style="color:var(--primary); font-size:0.85rem;">📋 Resumen Total</strong>
         <div id="calories-summary" style="margin-top:8px; font-size:0.76rem; color:var(--text-muted);"></div>
       </div>
     </div>
@@ -1121,6 +1122,7 @@
       if (s.includes("corp") || s.includes("libre")) return 0;
       let isLb = s.includes("lb");
       let isPerSide = s.includes("c/l") || s.includes("lado");
+      if (isPerSide) s = s.replace(/c\/l/g, " ").replace(/por lado|lado/g, " "); // v1.11.0: "c/l" ya no se confunde con dos pesos
 
       if (s.includes("/")) {
         let parts = s.split("/");
@@ -1140,6 +1142,29 @@
       if (isPerSide) val = val * 2;
       if (isDualExercise && val > 0) val = val * 2;
       return val;
+    }
+
+    // v1.11.0: en ejercicios con peso corporal se registran reps, no kilos (no suman al tonelaje)
+    function isBodyweightExercise(name) { return /Dominadas|Vertical Knee Raise/i.test(name || ""); }
+    function exerciseLoadKg(name, weightStr, isDual) { return isBodyweightExercise(name) ? 0 : parseWeightToKg(weightStr, isDual); }
+    function recomputeStoredVolumes(u) {
+      const log = u.sessionLog || {};
+      for (const d in log) {
+        for (const n in log[d]) {
+          const rec = log[d][n];
+          if (!rec || !rec.sets) continue;
+          const ex = masterExerciseCatalog.find(e => e.name === n);
+          const isDual = !!(ex && ex.isDual);
+          let vol = 0;
+          rec.sets.forEach(st => { if (st && st.reps > 0 && st.done !== false) vol += exerciseLoadKg(n, st.weight, isDual) * st.reps; });
+          rec.totalVolumeKg = Math.round(vol);
+        }
+      }
+      for (const n in (u.exerciseHistory || {})) {
+        const h = u.exerciseHistory[n];
+        const rec = h && log[h.date] && log[h.date][n];
+        if (rec) h.totalVolumeKg = rec.totalVolumeKg;
+      }
     }
 
     function getDefaultWeightForUser(exObj, userKey) {
@@ -1300,6 +1325,7 @@
 
     function repairAndMigrateUserData(u, userKey) {
       ensureUserDefaults(u, userKey);
+      recomputeStoredVolumes(u);
       rebuildExerciseHistoryFromSessionLog(u);
 
       const loggedDatesCount = Object.keys(u.sessionLog).filter(d => Object.keys(u.sessionLog[d] || {}).length > 0).length;
@@ -1512,6 +1538,8 @@
       }
       currentUser = user;
       cancelEditMode();
+      currentRoutineDay = pickStartingRoutineDay();
+      document.querySelectorAll(".routine-tabs .r-btn").forEach((btn, i) => btn.classList.toggle("active", i + 1 === currentRoutineDay));
       restoreDraftOverridesForCurrentDay();
       updateUserButtons();
       renderAll();
@@ -1749,10 +1777,6 @@
         }
 
         html += `
-          <div class="cal-badge-row">
-            <span>🔥 Gasto Estimado Ejercicio:</span>
-            <strong id="cal-badge-${slot.slotId}">0 kcal</strong>
-          </div>
         </div>`;
       });
 
@@ -1816,7 +1840,7 @@
             const rInput = document.getElementById(`r-${slot.slotId}-${s}`);
             const chk = document.getElementById(`chk-${slot.slotId}-${s}`);
             if (wInput && rInput) {
-              const kg = parseWeightToKg(wInput.value, isDual);
+              const kg = exerciseLoadKg(activeName, wInput.value, isDual);
               const reps = parseInt(rInput.value) || 0;
               const isDone = chk && chk.classList.contains("completed");
               if (reps > 0 && isDone) {
@@ -1844,7 +1868,7 @@
       });
 
       document.getElementById("total-day-tonnage").innerText = `${Math.round(totalKgToday).toLocaleString()} kg`;
-      document.getElementById("total-calories-live").innerText = `${totalCalToday} kcal`;
+      document.getElementById("total-calories-live").innerText = `${Math.round(totalKgToday).toLocaleString("es-CL")} kg`;
 
       let listHtml = "";
       slots.forEach((slot, i) => {
@@ -2026,7 +2050,7 @@
           const rir = (rirVal !== "" && !isNaN(parseInt(rirVal))) ? parseInt(rirVal) : 2;
           const done = document.getElementById(`chk-${slot.slotId}-${s}`).classList.contains("completed");
 
-          const kg = parseWeightToKg(w, isDual);
+          const kg = exerciseLoadKg(activeName, w, isDual);
           if (r > 0 && done) {
             hasValidReps = true;
             exerciseVolumeKg += (kg * r);
@@ -2346,7 +2370,7 @@
       const log = u.sessionLog || {};
       Object.keys(log).sort().reverse().forEach(d => {
         const rec = log[d] && log[d][name];
-        if (rec && validSetsOf(rec.sets).length) out.push({ date: d, sets: rec.sets, vol: rec.totalVolumeKg || 0 });
+        if (rec && validSetsOf(rec.sets).length) out.push({ date: d, sets: rec.sets, vol: rec.totalVolumeKg || 0, reps: validSetsOf(rec.sets).reduce((a, st) => a + st.reps, 0) });
       });
       return out;
     }
@@ -2373,7 +2397,13 @@
       const u = data[currentUser];
       const entries = getExerciseEntries(u, ex.name);
       const rec = getExerciseRecords(entries);
-      if (/Dominadas|Superserie|Knee Raise/i.test(ex.name)) { rec.rm = null; if (/Dominadas/i.test(ex.name)) rec.weight = null; }
+      const bw = isBodyweightExercise(ex.name);
+      if (bw || /Superserie/i.test(ex.name)) rec.rm = null;
+      if (bw) {
+        rec.weight = null;
+        const top = entries.reduce((b, e) => (!b || e.reps > b.reps) ? e : b, null);
+        rec.vol = top ? { kg: top.reps, date: top.date, isReps: true } : null;
+      }
       const box = (icon, label, value, date) => `<div style="background:#0e172a; border:1px solid var(--card-border); border-radius:10px; padding:8px;"><div style="font-size:0.66rem; color:var(--text-muted);">${icon} ${label}</div><div style="font-size:0.9rem; font-weight:800; color:#fff;">${value}</div>${date ? `<div style="font-size:0.64rem; color:var(--text-muted);">${fmtDateShort(date)}</div>` : ''}</div>`;
       let html = `<div style="font-size:1rem; font-weight:800; color:var(--primary); margin-bottom:2px;">📜 ${escHtml(ex.name)}</div>
         <div style="font-size:0.7rem; color:var(--text-muted); margin-bottom:10px;">${escHtml(displayName(data, currentUser))} · ${entries.length} sesión(es) registradas</div>`;
@@ -2384,19 +2414,20 @@
           ${box("🏋️", "Mejor peso", rec.weight ? `${escHtml(rec.weight.w)} × ${rec.weight.reps}` : "—", rec.weight && rec.weight.date)}
           ${box("🔁", "Más reps en una serie", rec.reps ? `${rec.reps.reps} reps${rec.reps.w ? ` con ${escHtml(rec.reps.w)}` : ''}` : "—", rec.reps && rec.reps.date)}
           ${box("💪", "1RM estimado", rec.rm ? `${Math.round(rec.rm.kg)} kg` : "—", rec.rm && rec.rm.date)}
-          ${box("📦", "Mejor sesión (volumen)", rec.vol ? `${rec.vol.kg.toLocaleString("es-CL")} kg` : "—", rec.vol && rec.vol.date)}
+          ${box("📦", bw ? "Más reps en una sesión" : "Mejor sesión (volumen)", rec.vol ? (rec.vol.isReps ? `${rec.vol.kg} reps` : `${rec.vol.kg.toLocaleString("es-CL")} kg`) : "—", rec.vol && rec.vol.date)}
         </div>
         <div style="font-size:0.72rem; font-weight:800; color:var(--primary); margin-bottom:4px;">Todas las veces</div>`;
         entries.forEach((e, i) => {
           const prev = entries[i + 1];
           let trend = "";
-          if (prev && prev.vol > 0 && e.vol > 0) {
-            const diff = Math.round(((e.vol - prev.vol) / prev.vol) * 100);
+          const curV = bw ? e.reps : e.vol, prevV = prev ? (bw ? prev.reps : prev.vol) : 0;
+          if (prev && prevV > 0 && curV > 0) {
+            const diff = Math.round(((curV - prevV) / prevV) * 100);
             trend = diff > 0 ? `<span style="color:var(--success);">▲ ${diff}%</span>` : (diff < 0 ? `<span style="color:#f87171;">▼ ${Math.abs(diff)}%</span>` : `<span style="color:var(--text-muted);">=</span>`);
           }
           html += `<div style="display:flex; justify-content:space-between; gap:8px; padding:6px 0; border-bottom:1px solid var(--card-border); font-size:0.74rem;">
             <div><div style="color:#fff; font-weight:700;">${fmtDateShort(e.date)} ${e.date.slice(0, 4)}</div><div style="color:#cbd5e1;">${escHtml(formatSetsShort(e.sets))}</div></div>
-            <div style="text-align:right; color:var(--text-muted); white-space:nowrap;">${e.vol.toLocaleString("es-CL")} kg<br>${trend}</div>
+            <div style="text-align:right; color:var(--text-muted); white-space:nowrap;">${bw ? `${e.reps} reps` : `${e.vol.toLocaleString("es-CL")} kg`}<br>${trend}</div>
           </div>`;
         });
         html += `<p style="font-size:0.64rem; color:var(--text-muted); margin-top:8px;">El 1RM estimado usa la fórmula de Epley (peso × (1 + reps/30)) y es solo una referencia.</p>`;
@@ -2480,6 +2511,40 @@
         if (hits > bestHits) { best = slots; bestHits = hits; }
       });
       return best || [];
+    }
+
+    function deleteSessionForDay(dateStr) {
+      if (!dateStr) return;
+      const data = getData();
+      const u = data[currentUser];
+      const dayLog = u.sessionLog && u.sessionLog[dateStr];
+      if (!dayLog || !Object.keys(dayLog).length) return;
+      const n = Object.keys(dayLog).length;
+      if (!confirm(`¿Borrar la sesión del ${fmtDateLong(dateStr)} (${n} ejercicios) de ${displayName(data, currentUser)}?\n\nNo se puede deshacer, salvo cargando un respaldo.`)) return;
+      try { lsSet(SAFETY_KEY, JSON.stringify(data)); } catch (e) {}
+      delete u.sessionLog[dateStr];
+      u.totalLifetimeSessions = Math.max(0, (u.totalLifetimeSessions || 0) - 1);
+      u.completedMonths = Math.floor(u.totalLifetimeSessions / 12);
+      u.exerciseHistory = {};
+      rebuildExerciseHistoryFromSessionLog(u);
+      saveData(data);
+      if (editingHistoricDate === dateStr) cancelEditMode();
+      updateBanner();
+      selectCalDate(dateStr);
+      renderSlots();
+      alert(`🗑️ Sesión del ${fmtDateLong(dateStr)} borrada.`);
+    }
+
+    // v1.11.0: al abrir, muestra el día que sigue según la última sesión
+    function pickStartingRoutineDay() {
+      if (currentUser === 'userCustom') return currentRoutineDay;
+      const log = getData()[currentUser].sessionLog || {};
+      const today = document.getElementById("session-date").value;
+      if (log[today] && Object.keys(log[today]).length) return inferRoutineDay(log[today]) || 1;
+      const past = Object.keys(log).filter(d => d < today && Object.keys(log[d] || {}).length).sort();
+      if (!past.length) return 1;
+      const lastDay = inferRoutineDay(log[past[past.length - 1]]);
+      return lastDay ? (lastDay % 3) + 1 : 1;
     }
 
     function inferRoutineDay(dayLog) {
@@ -2678,6 +2743,7 @@
         btnEditPast.style.display = "none";
       }
       document.getElementById("btn-share-past-session").style.display = btnEditPast.style.display;
+      document.getElementById("btn-delete-past-session").style.display = btnEditPast.style.display;
       document.getElementById("cal-day-workout-summary").innerHTML = summaryText;
 
       updateDietButtons((u.dayDiet && u.dayDiet[dateStr]) || "none");
@@ -2752,8 +2818,10 @@
       const km = parseFloat(document.getElementById("cardio-km").value) || 0;
       const kcal = parseInt(document.getElementById("cardio-kcal").value) || 0;
       const date = document.getElementById("session-date").value;
+      if (min <= 0) { alert("Escribe los minutos de cardio antes de guardar."); return; }
 
       u.cardioHistory.push({ date, type, min, km, kcal });
+      ["cardio-min", "cardio-km", "cardio-kcal"].forEach(id => { document.getElementById(id).value = ""; });
       saveData(data);
       updateBanner();
       alert(`🚴 Sesión de cardio registrada (+${(min * 10) + Math.round(km * 25)} XP en Resistencia Metabólica).`);
@@ -2780,33 +2848,27 @@
       const u = getData()[currentUser];
       const totalAll = calculateAllTimeTonnage(u);
 
-      const sortedDates = Object.keys(u.sessionLog || {}).sort();
-      let weeklyMap = {};
-      sortedDates.forEach((dStr, idx) => {
-        const weekNum = Math.floor(idx / 3) + 1;
-        const label = `Sem ${weekNum}`;
-        let daySum = 0;
-        for (const ex in u.sessionLog[dStr]) {
-          daySum += (u.sessionLog[dStr][ex].totalVolumeKg || 0);
+      // v1.11.0: semanas reales de lunes a domingo (las últimas 6, incluida la actual)
+      const weekLabels = [];
+      const weekVolumes = [];
+      for (let off = -5; off <= 0; off++) {
+        const r = getPeriodRange("week", off);
+        let sum = 0;
+        for (const dStr in (u.sessionLog || {})) {
+          if (dStr < r.start || dStr > r.end) continue;
+          for (const ex in u.sessionLog[dStr]) sum += (u.sessionLog[dStr][ex].totalVolumeKg || 0);
         }
-        weeklyMap[label] = (weeklyMap[label] || 0) + daySum;
-      });
-
-      let weekLabels = Object.keys(weeklyMap).slice(-6);
-      let weekVolumes = weekLabels.map(k => Math.round(weeklyMap[k]));
-
-      if (weekLabels.length === 0) {
-        weekLabels = ["Sem 1"];
-        weekVolumes = [totalAll];
+        const st = new Date(r.start + "T00:00:00");
+        weekLabels.push(`${st.getDate()} ${MONTHS_SHORT[st.getMonth()]}`);
+        weekVolumes.push(Math.round(sum));
       }
 
       drawBarChart("weeklyVolumeCanvas", weekLabels, weekVolumes, null);
       renderPeriodSummary();
 
       document.getElementById("calories-summary").innerHTML = `
-        <p>🔥 <strong>Gasto Fuerza Acumulado:</strong> ~${Math.round(totalAll * 0.0175 + (u.totalLifetimeSessions || 0) * 120).toLocaleString()} kcal.</p>
         <p>🚴 <strong>Gasto Cardio Acumulado:</strong> ~${(u.cardioHistory || []).reduce((a,c) => a + c.kcal, 0).toLocaleString()} kcal.</p>
-        <p>📈 <strong>Tonelaje Real de por Vida:</strong> ${(totalAll / 1000).toFixed(1)} Toneladas (${totalAll.toLocaleString()} kg).</p>
+        <p>📈 <strong>Tonelaje Real de por Vida:</strong> ${(totalAll / 1000).toFixed(1).replace(".", ",")} toneladas (${totalAll.toLocaleString("es-CL")} kg).</p>
         <p>👑 <strong>Ciclos de 12 Sesiones Cumplidos:</strong> ${u.completedMonths || 0} ciclo(s) completados (${u.totalLifetimeSessions || 0} sesiones totales).</p>
       `;
     }
@@ -3094,7 +3156,12 @@
       checkStorage();
       try { if (navigator.storage && navigator.storage.persist) navigator.storage.persist().catch(() => {}); } catch (e) {}
       setTodayDate();
-      restoreDraftOverridesForCurrentDay();
+      // v1.11.0: corrige una vez los kilos guardados (peso corporal y "por lado")
+      try {
+        const data = getData();
+        if (data._volFix !== 2) { ALL_USERS.forEach(k => { if (data[k]) recomputeStoredVolumes(data[k]); }); data._volFix = 2; saveData(data); }
+      } catch (e) { console.error(e); }
+      switchRoutineDay(pickStartingRoutineDay());
       renderAll();
       window.addEventListener('resize', () => {
         updateLiveTonnageAndCalories();
