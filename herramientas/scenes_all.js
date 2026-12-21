@@ -104,11 +104,11 @@ console.log(Object.keys(E).length);
  const b=floor()+rack+side({head:[128,104],sh:[118,122],hip:[82,154],kn:[130,158],an:[114,196],el:[104,136],ha:[108,124]})+barH(78,158,124);
  fs.writeFileSync(`${out}/sentadilla-barra.svg`,frame(a,b,arrow([196,80],[196,130],['baja',196,70])));}
 // sentadilla en máquina de palanca (leverage squat) y talones de pie en la misma máquina
-{const base=rect(40,194,150,8,'#64748b',2)+ln([40,198],[40,130],6,'#64748b');
- const lever=(sh)=>ln([40,130],[sh[0]+6,sh[1]-2],8,'#94a3b8')+rect(sh[0]-10,sh[1]-10,22,8,AMB,3)+ln([sh[0]+6,sh[1]-2],[sh[0]+24,sh[1]+14],5,'#94a3b8');
+{const base=rect(60,194,130,8,'#64748b',2)+ln([172,198],[172,124],6,'#64748b');
+ const lever=(sh)=>ln([172,124],[sh[0]-4,sh[1]-2],8,'#94a3b8')+rect(sh[0]-12,sh[1]-10,22,8,AMB,3)+ln([sh[0]+26,sh[1]+0],[sh[0]+26,sh[1]+16],5,'#94a3b8');
  const st={head:[112,58],sh:[108,78],hip:[106,126],kn:[110,162],an:[108,192],el:[124,98],ha:[132,92]};
  const sq={head:[126,104],sh:[118,122],hip:[82,154],kn:[130,158],an:[114,192],el:[136,140],ha:[142,136]};
- fs.writeFileSync(`${out}/sentadilla-palanca.svg`,frame(floor()+base+lever(st.sh)+side(st),floor()+base+lever(sq.sh)+side(sq),arrow([196,80],[196,130],['baja',196,70])));
+ fs.writeFileSync(`${out}/sentadilla-palanca.svg`,frame(floor()+base+lever(st.sh)+side(st),floor()+base+lever(sq.sh)+side(sq),arrow([34,80],[34,130],['baja',34,70])));
  const c1={head:[112,58],sh:[108,78],hip:[106,126],kn:[108,162],an:[108,190],toeP:[124,192],el:[124,98],ha:[132,92]};
  const c2={head:[112,46],sh:[108,66],hip:[106,114],kn:[108,150],an:[110,176],toeP:[124,190],el:[124,86],ha:[132,80]};
- fs.writeFileSync(`${out}/talones-de-pie-palanca.svg`,frame(floor()+base+lever(c1.sh)+side(c1),floor()+base+lever(c2.sh)+side(c2),arrow([196,180],[196,140],['sube talones',170,120])));}
+ fs.writeFileSync(`${out}/talones-de-pie-palanca.svg`,frame(floor()+base+lever(c1.sh)+side(c1),floor()+base+lever(c2.sh)+side(c2),arrow([34,180],[34,140],['sube talones',58,120])));}

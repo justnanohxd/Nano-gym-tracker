@@ -1,7 +1,7 @@
 // Service worker de Nano Gym Tracker PRO.
 // Primero intenta bajar la versión nueva (red); si no hay internet, usa la copia guardada.
 // Los datos de entrenamiento NO viven aquí: están en localStorage y no se tocan al actualizar.
-const CACHE = "nano-gym-shell-v4";
+const CACHE = "nano-gym-shell-v5";
 const SHELL = ["./", "./index.html", "./manifest.webmanifest",
   "./icons/icon-192.png", "./icons/icon-512.png",
   "./icons/icon-192-maskable.png", "./icons/icon-512-maskable.png",
