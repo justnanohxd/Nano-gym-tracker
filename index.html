@@ -196,6 +196,11 @@
       <button class="r-btn" onclick="switchRoutineDay(3)">Día 3: Full Body</button>
     </div>
 
+    <div class="container" style="display:flex; gap:6px; margin-top:10px;">
+      <button class="btn-secondary" style="flex:1;" onclick="fillLikeLastTime()">⚡ Igual que la última vez</button>
+      <button class="btn-secondary" style="flex:1;" onclick="shareSessionSummary(document.getElementById('session-date').value)">📤 Compartir sesión</button>
+    </div>
+
     <div class="container" id="slots-container"></div>
 
     <div class="container">
@@ -342,6 +347,7 @@
           <div id="cal-day-workout-summary" style="font-size:0.72rem; color:#cbd5e1; margin:6px 0;"></div>
 
           <button id="btn-edit-past-session" class="save-btn" style="width:100%; padding:8px; font-size:0.75rem; margin-bottom:8px; display:none;" onclick="loadPastSessionToEdit()">✏️ Modificar / Editar Sesión de este Día</button>
+          <button id="btn-share-past-session" class="btn-secondary" style="width:100%; padding:8px; font-size:0.75rem; margin-bottom:8px; display:none;" onclick="shareSessionSummary(selectedCalDay)">📤 Compartir resumen de este día</button>
 
           <div class="control-row-cal">
             <label style="font-size:0.7rem; color:var(--text-muted);">Alimentación del Día:</label>
@@ -367,6 +373,19 @@
   <!-- PANEL 6: ANALÍTICA -->
   <div class="view-panel" id="panel-analytics">
     <div class="container" style="margin-top:14px;">
+      <div class="exercise-card">
+        <strong style="color:var(--primary); font-size:0.85rem;">🗓️ Resumen del Período</strong>
+        <div style="display:flex; gap:4px; margin:8px 0;">
+          <button class="diet-btn active" id="sum-mode-week" onclick="setSummaryMode('week')">Semana</button>
+          <button class="diet-btn" id="sum-mode-month" onclick="setSummaryMode('month')">Mes</button>
+        </div>
+        <div style="display:flex; justify-content:space-between; align-items:center; gap:6px;">
+          <button class="btn-slot-action" onclick="moveSummary(-1)">◀ Anterior</button>
+          <strong id="sum-period-label" style="font-size:0.78rem; color:#fff; text-align:center;"></strong>
+          <button class="btn-slot-action" id="sum-next-btn" onclick="moveSummary(1)">Siguiente ▶</button>
+        </div>
+        <div id="period-summary"></div>
+      </div>
       <div class="exercise-card">
         <strong style="color:var(--primary); font-size:0.85rem;">📊 Volumen Total Semanal Real (Tonnage por Semana)</strong>
         <p style="font-size:0.7rem; color:var(--text-muted); margin-bottom:6px;">Suma real de kilos movilizados en cada bloque de 3 sesiones.</p>
@@ -404,6 +423,14 @@
       <span id="pause-badge" style="font-size:0.65rem; background:rgba(56,189,248,0.15); color:var(--primary); padding:2px 8px; border-radius:10px; font-weight:700;">Telemetría en Vivo</span>
       <div style="background:rgba(245, 158, 11, 0.1); border:1px dashed var(--accent); border-radius:10px; padding:12px; margin:10px 0; font-size:0.78rem; color:#fef08a; line-height:1.45;" id="pause-fun-fact"></div>
       <button class="save-btn" style="width:100%;" onclick="document.getElementById('modal-pause').style.display='none'">¡Entendido, a seguir!</button>
+    </div>
+  </div>
+
+  <!-- MODAL HISTORIAL Y RÉCORDS -->
+  <div class="modal" id="modal-history">
+    <div class="modal-card">
+      <div id="history-content"></div>
+      <button class="btn-secondary" style="width:100%; margin-top:14px;" onclick="closeModal('history')">Cerrar</button>
     </div>
   </div>
 
@@ -1604,6 +1631,7 @@
             <div style="display:flex; justify-content:space-between; align-items:center;">
               <span class="slot-label">${slot.groupTitle}</span>
               <div class="slot-actions-strip">
+                <button class="btn-slot-action" onclick="openExerciseHistory(${masterExerciseCatalog.findIndex(e => e.name === activeName)})">📜 Historial</button>
                 <button class="btn-slot-action ${isSubstituted ? 'sub-active' : ''}" onclick="toggleSubstitutePanel('${slot.slotId}')">
                   ${isSubstituted ? '🔄 Cambiado' : '🔄 Cambiar solo hoy'}
                 </button>
@@ -2198,11 +2226,286 @@
             </div>
             ${exerciseTechnique[e.name] ? `<img src="img/ejercicios/${exerciseTechnique[e.name].img}.svg" alt="Cómo se hace: ${e.name}" loading="lazy" style="width:100%; border-radius:10px; margin:4px 0 8px; display:block;">` : ''}
             <p style="font-size:0.75rem; color:var(--text-muted); line-height:1.4;">${e.bio}</p>
+            <button class="btn-slot-action" style="margin-top:8px;" onclick="openExerciseHistory(${masterExerciseCatalog.indexOf(e)})">📜 Historial y récords (${getExerciseEntries(userObj, e.name).length})</button>
             ${exerciseTechnique[e.name] ? `<div style="margin-top:8px; font-size:0.74rem; color:#cbd5e1;"><strong style="color:var(--primary);">Cómo se hace</strong><ol style="margin:4px 0 0 18px; line-height:1.45;">${exerciseTechnique[e.name].pasos.map(p => `<li>${p}</li>`).join("")}</ol></div>` : ''}
           </div>
         `;
       });
       container.innerHTML = html || "<p style='color:#64748b; font-size:0.8rem; text-align:center;'>No se encontraron ejercicios con ese criterio.</p>";
+    }
+
+    /* ===== v1.11.0: registro rápido, historial y récords, compartir y resumen del período ===== */
+    function escHtml(s) { return String(s == null ? "" : s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c])); }
+    function ymdLocal(dt) { return `${dt.getFullYear()}-${String(dt.getMonth() + 1).padStart(2, '0')}-${String(dt.getDate()).padStart(2, '0')}`; }
+    const WEEKDAYS_SHORT = ["dom", "lun", "mar", "mié", "jue", "vie", "sáb"];
+    const MONTHS_SHORT = ["ene", "feb", "mar", "abr", "may", "jun", "jul", "ago", "sep", "oct", "nov", "dic"];
+    const MONTHS_LONG = ["Enero", "Febrero", "Marzo", "Abril", "Mayo", "Junio", "Julio", "Agosto", "Septiembre", "Octubre", "Noviembre", "Diciembre"];
+    function fmtDateShort(dStr) { const dt = new Date(dStr + "T00:00:00"); return `${WEEKDAYS_SHORT[dt.getDay()]} ${dt.getDate()} ${MONTHS_SHORT[dt.getMonth()]}`; }
+    function fmtDateLong(dStr) { const dt = new Date(dStr + "T00:00:00"); return `${WEEKDAYS_SHORT[dt.getDay()]} ${String(dt.getDate()).padStart(2, '0')}-${String(dt.getMonth() + 1).padStart(2, '0')}-${dt.getFullYear()}`; }
+    function validSetsOf(sets) { return (sets || []).filter(s => s && s.reps > 0 && s.done !== false); }
+    function displayName(data, userKey) {
+      const n = (data.userNames && data.userNames[userKey]) || ({ nano: "Nano", maka: "Maka", user3: "Atleta 3", userCustom: "Libre" }[userKey]) || userKey;
+      return n;
+    }
+
+    function getActiveExerciseForSlot(slot) {
+      const baseVariantObj = (currentUser === 'userCustom') ? (masterExerciseCatalog.find(e => e.name === slot.selectedName) || masterExerciseCatalog[0]) : getSelectedVariant(slot);
+      return substitutedSlots[slot.slotId] ? (masterExerciseCatalog.find(e => e.name === substitutedSlots[slot.slotId]) || baseVariantObj) : baseVariantObj;
+    }
+
+    // Texto corto de series: "61 kg × 10-10-10-10" o "50 kg × 10, 55 kg × 8"
+    function formatSetsShort(sets) {
+      const v = validSetsOf(sets);
+      if (!v.length) return "sin series";
+      const groups = [];
+      v.forEach(s => {
+        const w = String(s.weight || "").trim() || "—";
+        const last = groups[groups.length - 1];
+        if (last && last.w === w) last.reps.push(s.reps); else groups.push({ w, reps: [s.reps] });
+      });
+      return groups.map(g => `${g.w} × ${g.reps.join("-")}`).join(", ");
+    }
+
+    /* --- 1. Igual que la última vez --- */
+    function fillLikeLastTime() {
+      const userObj = getData()[currentUser];
+      const slots = getActiveSlots();
+      let filled = 0;
+      const sinRegistro = [];
+      slots.forEach(slot => {
+        if (skippedSlots[slot.slotId]) return;
+        const ex = getActiveExerciseForSlot(slot);
+        const h = userObj.exerciseHistory ? userObj.exerciseHistory[ex.name] : null;
+        const hs = h ? validSetsOf(h.sets) : [];
+        if (!hs.length) { sinRegistro.push(ex.name); return; }
+        let touched = false;
+        for (let s = 1; s <= slot.targetSets; s++) {
+          const chk = document.getElementById(`chk-${slot.slotId}-${s}`);
+          const src = hs[s - 1];
+          if (!chk || !src || chk.classList.contains("completed")) continue;
+          document.getElementById(`w-${slot.slotId}-${s}`).value = src.weight;
+          document.getElementById(`r-${slot.slotId}-${s}`).value = src.reps;
+          document.getElementById(`rir-${slot.slotId}-${s}`).value = (src.rir !== undefined && src.rir !== null) ? src.rir : 2;
+          chk.classList.add("completed");
+          touched = true;
+        }
+        if (touched) filled++;
+      });
+      updateLiveTonnageAndCalories();
+      let msg = filled
+        ? `⚡ Copié lo de la última vez en ${filled} ejercicio(s) y marqué esas series como hechas.\nCorrige solo lo que cambió hoy y toca "Guardar Sesión Oficial".`
+        : "No había series nuevas para copiar: o ya están marcadas, o no hay registros anteriores de estos ejercicios.";
+      if (sinRegistro.length) msg += `\n\nSin registro anterior: ${sinRegistro.join(", ")}.`;
+      alert(msg);
+    }
+
+    /* --- 2. Historial y récords por ejercicio --- */
+    function getExerciseEntries(u, name) {
+      const out = [];
+      const log = u.sessionLog || {};
+      Object.keys(log).sort().reverse().forEach(d => {
+        const rec = log[d] && log[d][name];
+        if (rec && validSetsOf(rec.sets).length) out.push({ date: d, sets: rec.sets, vol: rec.totalVolumeKg || 0 });
+      });
+      return out;
+    }
+
+    function getExerciseRecords(entries) {
+      const r = { weight: null, reps: null, rm: null, vol: null };
+      entries.forEach(e => {
+        validSetsOf(e.sets).forEach(s => {
+          const kg = parseWeightToKg(s.weight);
+          if (kg > 0 && (!r.weight || kg > r.weight.kg)) r.weight = { kg, w: s.weight, reps: s.reps, date: e.date };
+          if (!r.reps || s.reps > r.reps.reps) r.reps = { reps: s.reps, w: s.weight, date: e.date };
+          const rm = kg > 0 ? kg * (1 + s.reps / 30) : 0;
+          if (rm > 0 && (!r.rm || rm > r.rm.kg)) r.rm = { kg: rm, date: e.date };
+        });
+        if (e.vol > 0 && (!r.vol || e.vol > r.vol.kg)) r.vol = { kg: e.vol, date: e.date };
+      });
+      return r;
+    }
+
+    function openExerciseHistory(catIdx) {
+      const ex = masterExerciseCatalog[catIdx];
+      if (!ex) return;
+      const data = getData();
+      const u = data[currentUser];
+      const entries = getExerciseEntries(u, ex.name);
+      const rec = getExerciseRecords(entries);
+      if (/Dominadas|Superserie|Knee Raise/i.test(ex.name)) { rec.rm = null; if (/Dominadas/i.test(ex.name)) rec.weight = null; }
+      const box = (icon, label, value, date) => `<div style="background:#0e172a; border:1px solid var(--card-border); border-radius:10px; padding:8px;"><div style="font-size:0.66rem; color:var(--text-muted);">${icon} ${label}</div><div style="font-size:0.9rem; font-weight:800; color:#fff;">${value}</div>${date ? `<div style="font-size:0.64rem; color:var(--text-muted);">${fmtDateShort(date)}</div>` : ''}</div>`;
+      let html = `<div style="font-size:1rem; font-weight:800; color:var(--primary); margin-bottom:2px;">📜 ${escHtml(ex.name)}</div>
+        <div style="font-size:0.7rem; color:var(--text-muted); margin-bottom:10px;">${escHtml(displayName(data, currentUser))} · ${entries.length} sesión(es) registradas</div>`;
+      if (!entries.length) {
+        html += `<p style="font-size:0.78rem; color:#cbd5e1;">Todavía no hay registros de este ejercicio. Aparecerán aquí cuando guardes una sesión que lo incluya.</p>`;
+      } else {
+        html += `<div style="display:grid; grid-template-columns:1fr 1fr; gap:6px; margin-bottom:12px;">
+          ${box("🏋️", "Mejor peso", rec.weight ? `${escHtml(rec.weight.w)} × ${rec.weight.reps}` : "—", rec.weight && rec.weight.date)}
+          ${box("🔁", "Más reps en una serie", rec.reps ? `${rec.reps.reps} reps${rec.reps.w ? ` con ${escHtml(rec.reps.w)}` : ''}` : "—", rec.reps && rec.reps.date)}
+          ${box("💪", "1RM estimado", rec.rm ? `${Math.round(rec.rm.kg)} kg` : "—", rec.rm && rec.rm.date)}
+          ${box("📦", "Mejor sesión (volumen)", rec.vol ? `${rec.vol.kg.toLocaleString("es-CL")} kg` : "—", rec.vol && rec.vol.date)}
+        </div>
+        <div style="font-size:0.72rem; font-weight:800; color:var(--primary); margin-bottom:4px;">Todas las veces</div>`;
+        entries.forEach((e, i) => {
+          const prev = entries[i + 1];
+          let trend = "";
+          if (prev && prev.vol > 0 && e.vol > 0) {
+            const diff = Math.round(((e.vol - prev.vol) / prev.vol) * 100);
+            trend = diff > 0 ? `<span style="color:var(--success);">▲ ${diff}%</span>` : (diff < 0 ? `<span style="color:#f87171;">▼ ${Math.abs(diff)}%</span>` : `<span style="color:var(--text-muted);">=</span>`);
+          }
+          html += `<div style="display:flex; justify-content:space-between; gap:8px; padding:6px 0; border-bottom:1px solid var(--card-border); font-size:0.74rem;">
+            <div><div style="color:#fff; font-weight:700;">${fmtDateShort(e.date)} ${e.date.slice(0, 4)}</div><div style="color:#cbd5e1;">${escHtml(formatSetsShort(e.sets))}</div></div>
+            <div style="text-align:right; color:var(--text-muted); white-space:nowrap;">${e.vol.toLocaleString("es-CL")} kg<br>${trend}</div>
+          </div>`;
+        });
+        html += `<p style="font-size:0.64rem; color:var(--text-muted); margin-top:8px;">El 1RM estimado usa la fórmula de Epley (peso × (1 + reps/30)) y es solo una referencia.</p>`;
+      }
+      document.getElementById("history-content").innerHTML = html;
+      openModal('history');
+    }
+
+    /* --- 3. Resumen para WhatsApp --- */
+    function buildSessionSummaryText(dateStr) {
+      const data = getData();
+      const u = data[currentUser];
+      const log = u.sessionLog && u.sessionLog[dateStr];
+      const exNames = log ? Object.keys(log).filter(n => validSetsOf(log[n].sets).length) : [];
+      if (!exNames.length) return null;
+      let total = 0;
+      const lines = [`🏋️ ${displayName(data, currentUser)} · ${fmtDateLong(dateStr)}`, ""];
+      exNames.forEach(n => {
+        lines.push(`• ${n}: ${formatSetsShort(log[n].sets)}`);
+        total += log[n].totalVolumeKg || 0;
+      });
+      const cardio = (u.cardioHistory || []).filter(c => c.date === dateStr);
+      cardio.forEach(c => lines.push(`• Cardio (${c.type.replace("_", " ")}): ${c.min} min, ${c.km} km`));
+      lines.push("", `📦 Total: ${total.toLocaleString("es-CL")} kg movidos en ${exNames.length} ejercicios`);
+      const note = u.dayNotes && u.dayNotes[dateStr];
+      if (note) lines.push(`📝 ${note}`);
+      return lines.join("\n");
+    }
+
+    function copyTextFallback(text) {
+      const ta = document.createElement("textarea");
+      ta.value = text; ta.style.position = "fixed"; ta.style.opacity = "0";
+      document.body.appendChild(ta); ta.select();
+      let ok = false; try { ok = document.execCommand("copy"); } catch (e) { ok = false; }
+      document.body.removeChild(ta);
+      return ok;
+    }
+
+    async function shareSessionSummary(dateStr) {
+      if (!dateStr) return;
+      const text = buildSessionSummaryText(dateStr);
+      if (!text) { alert(`No hay una sesión guardada el ${fmtDateLong(dateStr)}.\nGuárdala primero con "Guardar Sesión Oficial" y luego compártela.`); return; }
+      if (navigator.share) {
+        try { await navigator.share({ text }); return; }
+        catch (e) { if (e && e.name === "AbortError") return; }
+      }
+      let ok = false;
+      if (navigator.clipboard && navigator.clipboard.writeText) { try { await navigator.clipboard.writeText(text); ok = true; } catch (e) { ok = false; } }
+      if (!ok) ok = copyTextFallback(text);
+      alert(ok ? "📋 Resumen copiado. Pégalo en WhatsApp." : `No pude copiarlo solo. Mantén presionado y copia este texto:\n\n${text}`);
+    }
+
+    /* --- 4. Resumen semanal o mensual --- */
+    let summaryMode = "week";
+    let summaryOffset = 0;
+    function setSummaryMode(mode) {
+      summaryMode = mode; summaryOffset = 0;
+      document.getElementById("sum-mode-week").classList.toggle("active", mode === "week");
+      document.getElementById("sum-mode-month").classList.toggle("active", mode === "month");
+      renderPeriodSummary();
+    }
+    function moveSummary(step) { summaryOffset = Math.min(0, summaryOffset + step); renderPeriodSummary(); }
+
+    function getPeriodRange(mode, offset) {
+      const now = new Date(); now.setHours(0, 0, 0, 0);
+      if (mode === "month") {
+        const s = new Date(now.getFullYear(), now.getMonth() + offset, 1);
+        const e = new Date(s.getFullYear(), s.getMonth() + 1, 0);
+        return { start: ymdLocal(s), end: ymdLocal(e), label: `${MONTHS_LONG[s.getMonth()]} ${s.getFullYear()}`, weeks: e.getDate() / 7 };
+      }
+      const s = new Date(now); s.setDate(now.getDate() - ((now.getDay() + 6) % 7) + offset * 7);
+      const e = new Date(s); e.setDate(s.getDate() + 6);
+      return { start: ymdLocal(s), end: ymdLocal(e), label: `Semana ${s.getDate()} ${MONTHS_SHORT[s.getMonth()]} – ${e.getDate()} ${MONTHS_SHORT[e.getMonth()]}`, weeks: 1 };
+    }
+
+    function inferRoutineSlots(dayLog) {
+      let best = null, bestHits = 0;
+      [1, 2, 3].forEach(d => {
+        const slots = programSlots[d] || [];
+        const hits = slots.filter(sl => sl.variants.some(v => dayLog[v.name])).length;
+        if (hits > bestHits) { best = slots; bestHits = hits; }
+      });
+      return best || [];
+    }
+
+    function collectPeriodStats(u, start, end) {
+      const log = u.sessionLog || {};
+      const dates = Object.keys(log).filter(d => d >= start && d <= end && Object.keys(log[d] || {}).some(n => validSetsOf(log[d][n].sets).length)).sort();
+      const byCat = {};
+      const missed = [];
+      let tonnage = 0;
+      dates.forEach(d => {
+        const dayLog = log[d];
+        for (const n in dayLog) {
+          const vol = dayLog[n].totalVolumeKg || 0;
+          tonnage += vol;
+          const cat = (masterExerciseCatalog.find(e => e.name === n) || {}).category || "otros";
+          byCat[cat] = (byCat[cat] || 0) + vol;
+        }
+        if (currentUser !== "userCustom") {
+          inferRoutineSlots(dayLog).forEach(sl => {
+            if (!sl.variants.some(v => dayLog[v.name])) missed.push({ date: d, name: sl.groupTitle });
+          });
+        }
+      });
+      const cardio = (u.cardioHistory || []).filter(c => c.date >= start && c.date <= end);
+      return { dates, tonnage, byCat, missed, cardioCount: cardio.length, cardioMin: cardio.reduce((a, c) => a + (c.min || 0), 0) };
+    }
+
+    function pctChange(now, prev) {
+      if (!prev) return now ? `<span style="color:var(--text-muted);">nuevo</span>` : "";
+      const p = Math.round(((now - prev) / prev) * 100);
+      if (p > 0) return `<span style="color:var(--success);">▲ ${p}%</span>`;
+      if (p < 0) return `<span style="color:#f87171;">▼ ${Math.abs(p)}%</span>`;
+      return `<span style="color:var(--text-muted);">= igual</span>`;
+    }
+
+    function renderPeriodSummary() {
+      const el = document.getElementById("period-summary");
+      if (!el) return;
+      const u = getData()[currentUser];
+      const range = getPeriodRange(summaryMode, summaryOffset);
+      const prevRange = getPeriodRange(summaryMode, summaryOffset - 1);
+      const cur = collectPeriodStats(u, range.start, range.end);
+      const prev = collectPeriodStats(u, prevRange.start, prevRange.end);
+      const prevWord = summaryMode === "week" ? "semana anterior" : "mes anterior";
+      document.getElementById("sum-period-label").textContent = range.label;
+      document.getElementById("sum-next-btn").disabled = summaryOffset >= 0;
+
+      const planned = Math.round(3 * range.weeks);
+      const catNames = { pecho: "Pecho", espalda: "Espalda", piernas: "Piernas", brazos: "Brazos", otros: "Otros" };
+      const cats = Array.from(new Set([...Object.keys(cur.byCat), ...Object.keys(prev.byCat)]));
+      let html = `<div style="display:grid; grid-template-columns:1fr 1fr; gap:6px; margin:8px 0;">
+          <div style="background:#0e172a; border:1px solid var(--card-border); border-radius:10px; padding:8px;"><div style="font-size:0.66rem; color:var(--text-muted);">📅 Días entrenados</div><div style="font-size:1rem; font-weight:800; color:#fff;">${cur.dates.length} de ${planned}</div><div style="font-size:0.64rem; color:var(--text-muted);">${pctChange(cur.dates.length, prev.dates.length)} vs ${prevWord}</div></div>
+          <div style="background:#0e172a; border:1px solid var(--card-border); border-radius:10px; padding:8px;"><div style="font-size:0.66rem; color:var(--text-muted);">📦 Kilos movidos</div><div style="font-size:1rem; font-weight:800; color:#fff;">${cur.tonnage.toLocaleString("es-CL")} kg</div><div style="font-size:0.64rem; color:var(--text-muted);">${pctChange(cur.tonnage, prev.tonnage)} vs ${prevWord}</div></div>
+        </div>`;
+      html += `<div style="font-size:0.72rem; color:#cbd5e1; margin-bottom:8px;">${cur.dates.length ? `Entrenaste: ${cur.dates.map(fmtDateShort).join(", ")}.` : "Sin sesiones de fuerza en este período."}${cur.cardioCount ? ` Cardio: ${cur.cardioCount} vez/veces, ${cur.cardioMin} min.` : ''}</div>`;
+      if (cats.length) {
+        html += `<div style="font-size:0.72rem; font-weight:800; color:var(--primary); margin-bottom:4px;">Por grupo muscular</div>`;
+        cats.sort((a, b) => (cur.byCat[b] || 0) - (cur.byCat[a] || 0)).forEach(c => {
+          html += `<div style="display:flex; justify-content:space-between; font-size:0.74rem; padding:4px 0; border-bottom:1px solid var(--card-border);"><span>${catNames[c] || c}</span><span><strong style="color:#fff;">${(cur.byCat[c] || 0).toLocaleString("es-CL")} kg</strong> &nbsp;${pctChange(cur.byCat[c] || 0, prev.byCat[c] || 0)}</span></div>`;
+        });
+      }
+      if (currentUser !== "userCustom" && cur.dates.length) {
+        html += `<div style="font-size:0.72rem; font-weight:800; color:var(--primary); margin:10px 0 4px;">Ejercicios del plan que no se registraron</div>`;
+        html += cur.missed.length
+          ? cur.missed.map(m => `<div style="font-size:0.72rem; color:#cbd5e1;">• ${escHtml(m.name)} (${fmtDateShort(m.date)})</div>`).join("")
+          : `<div style="font-size:0.72rem; color:var(--success);">Ninguno: hiciste todo lo planeado 👏</div>`;
+      }
+      el.innerHTML = html;
     }
 
     function setupCalendarSelectors() {
@@ -2308,6 +2611,7 @@
       } else {
         btnEditPast.style.display = "none";
       }
+      document.getElementById("btn-share-past-session").style.display = btnEditPast.style.display;
       document.getElementById("cal-day-workout-summary").innerHTML = summaryText;
 
       updateDietButtons((u.dayDiet && u.dayDiet[dateStr]) || "none");
@@ -2428,6 +2732,7 @@
       }
 
       drawBarChart("weeklyVolumeCanvas", weekLabels, weekVolumes, null);
+      renderPeriodSummary();
 
       document.getElementById("calories-summary").innerHTML = `
         <p>🔥 <strong>Gasto Fuerza Acumulado:</strong> ~${Math.round(totalAll * 0.0175 + (u.totalLifetimeSessions || 0) * 120).toLocaleString()} kcal.</p>
