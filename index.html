@@ -6,7 +6,7 @@
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
   <meta name="theme-color" content="#070d19" />
-  <title>Nano Gym Tracker PRO v1.9.1</title>
+  <title>Nano Gym Tracker PRO v1.10.0</title>
   <link rel="manifest" href="manifest.webmanifest" />
   <link rel="icon" type="image/png" sizes="192x192" href="icons/icon-192.png" />
   <link rel="apple-touch-icon" href="icons/icon-192.png" />
@@ -138,7 +138,7 @@
       <div class="brand-box">
         <div class="mini-avatar-wrap" id="header-mini-avatar" onclick="switchMainTab('rpg')" title="Ver Perfil RPG"></div>
         <div>
-          <h1>⚡ Nano Gym PRO <span style="font-size: 0.66rem; color: var(--gold);">v1.9.1</span></h1>
+          <h1>⚡ Nano Gym PRO <span style="font-size: 0.66rem; color: var(--gold);">v1.10.0</span></h1>
           <div style="font-size: 0.64rem; color: var(--text-muted);" id="header-lvl-badge">Nv. 1 • Atleta</div>
         </div>
       </div>
@@ -410,7 +410,7 @@
   <!-- MODAL LOGROS -->
   <div class="modal" id="modal-achievements">
     <div class="modal-card">
-      <div style="font-size:1.05rem; font-weight:800; color:var(--gold); margin-bottom:6px;">🏅 Salón de la Fama PRO v1.9.1</div>
+      <div style="font-size:1.05rem; font-weight:800; color:var(--gold); margin-bottom:6px;">🏅 Salón de la Fama PRO v1.10.0</div>
       <p style="font-size:0.7rem; color:var(--text-muted); margin-bottom:10px;">Toca los logros de sobrecarga (+25% a +100%) para desplegar la lista completa de ejercicios que ya los superaron.</p>
       
       <div style="background:rgba(16,185,129,0.12); border:1px solid var(--success); border-radius:12px; padding:12px; margin-bottom:12px; text-align:center;">
@@ -429,9 +429,14 @@
   <!-- MODAL RESPALDO -->
   <div class="modal" id="modal-backup">
     <div class="modal-card">
-      <div style="font-size:1.05rem; font-weight:800; color:var(--primary); margin-bottom:8px;">💾 Respaldo y Fusión Aditiva v1.9.1</div>
+      <div style="font-size:1.05rem; font-weight:800; color:var(--primary); margin-bottom:8px;">💾 Respaldo y Fusión Aditiva v1.10.0</div>
       <div id="storage-status" style="font-size:0.72rem; padding:8px; border-radius:10px; background:#0e172a; border:1px solid var(--card-border); margin-bottom:10px;"></div>
       <p style="font-size:0.72rem; color:var(--text-muted); margin-bottom:12px;">Descarga tus datos completos (incluyendo Avatar y Nivel RPG) o fusiona un JSON previo. Puedes importar el respaldo de Nano y luego el de Maka sin perder datos de ninguno.</p>
+      <label style="display:flex; gap:8px; align-items:center; font-size:0.74rem; margin-bottom:10px; padding:8px; border-radius:10px; background:#0e172a; border:1px solid var(--card-border);">
+        <input type="checkbox" id="auto-backup-toggle" onchange="setAutoBackup(this.checked)" style="width:18px; height:18px;">
+        <span>🛟 <strong>Respaldo automático:</strong> al guardar una sesión se descarga un respaldo en tu carpeta de Descargas.</span>
+      </label>
+      <div id="last-auto-backup" style="font-size:0.68rem; color:var(--text-muted); margin:-4px 0 10px;"></div>
       <button class="save-btn" style="width:100%; margin-bottom:8px;" onclick="exportData()">📥 Descargar Respaldo JSON</button>
       <input type="file" id="import-file" style="display:none;" onchange="importData(event)">
       <button class="btn-secondary" style="width:100%;" onclick="openImportPicker()">📤 Cargar / Fusionar Respaldo JSON</button>
@@ -477,7 +482,8 @@
       { name: "Elevaciones Laterales con Mancuerna", category: "brazos", branch: "push", muscleMain: "Deltoides Medio", muscleSec: "Supraespinoso, Trapecio", bio: "Tronco inclinado 15°; plano escapular.", defaultW: { nano: "7.5 kg c/l", maka: "4 kg c/l", user3: "5 kg c/l" } },
       { name: "Curl de Bíceps con Barra", category: "brazos", branch: "pull", muscleMain: "Bíceps Braquial", muscleSec: "Braquial anterior, Braquiorradial", bio: "Flexión pura de codo con barra recta sin balanceo.", defaultW: { nano: "20 kg", maka: "12.5 kg", user3: "12.5 kg" } },
       { name: "Curl Martillo con Mancuernas Sentado", category: "brazos", branch: "pull", muscleMain: "Braquiorradial, Braquial", muscleSec: "Bíceps Braquial", bio: "Agarre neutro; protege inserciones distales.", defaultW: { nano: "8 kg c/l", maka: "5 kg c/l", user3: "6 kg c/l" } },
-      { name: "Jalón al Pecho Neutro o Prono", category: "espalda", branch: "pull", muscleMain: "Dorsal Ancho", muscleSec: "Bíceps, Redondo mayor", bio: "Completa las series semanales de tracción vertical.", defaultW: { nano: "190 lb", maka: "145 lb", user3: "110 lb" } }
+      { name: "Jalón al Pecho Neutro o Prono", category: "espalda", branch: "pull", muscleMain: "Dorsal Ancho", muscleSec: "Bíceps, Redondo mayor", bio: "Completa las series semanales de tracción vertical.", defaultW: { nano: "190 lb", maka: "145 lb", user3: "110 lb" } },
+      { name: "Hip Thrust Sentado en Máquina (Sedente)", category: "piernas", branch: "legs", muscleMain: "Glúteo Mayor", muscleSec: "Isquiotibiales", bio: "Alternativa cuando la máquina de hip thrust está ocupada. Espalda apoyada, empuje desde los talones y pausa arriba.", defaultW: { nano: "40 kg", maka: "20 kg", user3: "20 kg" } }
     ];
 
     const genericFunFacts = [
@@ -508,7 +514,7 @@
         { slotId: "d1_s6", groupTitle: "Tríceps / Empuje Aislado", targetSets: 3, targetReps: "10-12", targetRir: "2", variants: [masterExerciseCatalog[13], masterExerciseCatalog[14]] }
       ],
       2: [
-        { slotId: "d2_s1", groupTitle: "Extensión de Cadera / Glúteo Pesado", targetSets: 4, targetReps: "8-10", targetRir: "2-3", variants: [masterExerciseCatalog[15]] },
+        { slotId: "d2_s1", groupTitle: "Extensión de Cadera / Glúteo Pesado", targetSets: 4, targetReps: "8-10", targetRir: "2-3", variants: [masterExerciseCatalog[15], masterExerciseCatalog.find(e => e.name === "Hip Thrust Sentado en Máquina (Sedente)")] },
         { slotId: "d2_s2", groupTitle: "Cuádriceps / Empuje Compuesto", targetSets: 4, targetReps: "10-12", targetRir: "2-3", variants: [masterExerciseCatalog[16], masterExerciseCatalog[17]] },
         { slotId: "d2_s3_superserie", isSuperset: true, groupTitle: "🔥 SUPERSERIE: Cuádriceps + Isquiotibiales", targetSets: 4, targetReps: "10-12", targetRir: "2-3", variants: [masterExerciseCatalog[19]] },
         { slotId: "d2_s4_abductores", groupTitle: "Abductores de Cadera / Glúteo Medio", targetSets: 3, targetReps: "12-15", targetRir: "2", variants: [masterExerciseCatalog[22]] },
@@ -2033,6 +2039,7 @@
 
       saveData(data);
       updateBanner();
+      autoBackupAfterSave();
 
       const uName = (data.userNames && data.userNames[currentUser]) || currentUser;
 
@@ -2044,7 +2051,7 @@
           startWinSequence(newlyUnlocked);
         } else {
           const tip = generateSmartFactOrTip();
-          alert(`✅ Sesión guardada (${sessionDate}) para ${uName}.\n\n${tip.icon} ${tip.text}`);
+          alert(`✅ Sesión guardada (${sessionDate}) para ${uName}.${isAutoBackupOn() ? '\n🛟 Respaldo descargado en tu carpeta de Descargas.' : ''}\n\n${tip.icon} ${tip.text}`);
         }
       }
       renderSlots();
@@ -2451,7 +2458,7 @@
     }
 
     function openModal(id) {
-      if (id === 'backup') updateStorageStatus();
+      if (id === 'backup') { updateStorageStatus(); updateAutoBackupUI(); }
       if (id === 'achievements') {
         const userObj = getData()[currentUser];
         const listEl = document.getElementById("achievements-list");
@@ -2525,11 +2532,31 @@
       document.getElementById(`modal-${id}`).style.display = "none";
     }
 
-    function exportData() {
+    const AUTO_BACKUP_KEY = "nano_gym_auto_backup";
+    const LAST_AUTO_KEY = "nano_gym_last_auto_backup";
+    function isAutoBackupOn() { return lsGet(AUTO_BACKUP_KEY) !== "0"; }
+    function setAutoBackup(on) { lsSet(AUTO_BACKUP_KEY, on ? "1" : "0"); updateAutoBackupUI(); }
+    function updateAutoBackupUI() {
+      const t = document.getElementById("auto-backup-toggle");
+      if (t) t.checked = isAutoBackupOn();
+      const l = document.getElementById("last-auto-backup");
+      const last = lsGet(LAST_AUTO_KEY);
+      if (l) l.textContent = last ? `Último respaldo automático: ${last}` : "Aún no se ha hecho un respaldo automático.";
+    }
+    function autoBackupAfterSave() {
+      if (!isAutoBackupOn()) return;
+      try {
+        exportData(true);
+        const t = new Date();
+        lsSet(LAST_AUTO_KEY, `${t.toLocaleDateString('es-CL')} ${t.toLocaleTimeString('es-CL', { hour: '2-digit', minute: '2-digit' })}`);
+      } catch (e) { console.warn("Respaldo automático falló", e); }
+    }
+
+    function exportData(isAuto) {
       const json = JSON.stringify(getData());
       const t = new Date();
-      const stamp = `${t.getFullYear()}-${String(t.getMonth() + 1).padStart(2, '0')}-${String(t.getDate()).padStart(2, '0')}`;
-      const fileName = `nano_gym_pro_respaldo_${stamp}.json`;
+      const stamp = `${t.getFullYear()}-${String(t.getMonth() + 1).padStart(2, '0')}-${String(t.getDate()).padStart(2, '0')}_${String(t.getHours()).padStart(2, '0')}${String(t.getMinutes()).padStart(2, '0')}`;
+      const fileName = `nano_gym_pro_respaldo_${stamp}${isAuto === true ? '_auto' : ''}.json`;
       const dlAnchor = document.createElement('a');
       let url = null;
       try {
@@ -2665,7 +2692,7 @@
         const n = Object.keys((currentData[u] && currentData[u].sessionLog) || {}).length;
         return n > 0 ? `${(currentData.userNames && currentData.userNames[u]) || u}: ${n} sesiones` : null;
       }).filter(Boolean).join("\n");
-      alert("✅ ¡Datos fusionados con éxito en v1.9.1!\n" + (resumen || "") + (storageOK ? "" : "\n\n⚠️ Ojo: este navegador no guarda datos. Abre la app en Chrome."));
+      alert("✅ ¡Datos fusionados con éxito en v1.10.0!\n" + (resumen || "") + (storageOK ? "" : "\n\n⚠️ Ojo: este navegador no guarda datos. Abre la app en Chrome."));
       try { renderAll(); } catch (err) { console.error(err); }
       updateStorageStatus();
       closeModal('backup');
