@@ -1,28 +1,26 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 440 240" width="880" height="480">
-  <rect width="440" height="240" rx="14" fill="#0e172a"/>
-  <g font-family="sans-serif" font-size="13" font-weight="700" fill="#94a3b8"><text x="110" y="24" text-anchor="middle">1 · INICIO</text><text x="330" y="24" text-anchor="middle">2 · FINAL</text></g>
-  <line x1="220" y1="36" x2="220" y2="222" stroke="#1e293b" stroke-width="2"/>
-  <!-- PANEL 1 -->
-  <g>
-    <line x1="14" y1="196" x2="206" y2="196" stroke="#334155" stroke-width="3"/>
-    <rect x="18" y="128" width="58" height="16" rx="4" fill="#f59e0b"/><rect x="40" y="144" width="10" height="52" fill="#b45309"/>
-    <g stroke="#38bdf8" stroke-width="11" stroke-linecap="round" stroke-linejoin="round" fill="none">
-      <polyline points="80,132 118,170 158,140 162,192"/><line x1="162" y1="192" x2="180" y2="192"/>
-    </g>
-    <circle cx="64" cy="116" r="13" fill="#38bdf8"/>
-    <rect x="102" y="152" width="30" height="12" rx="6" fill="#fbbf24"/>
-    <path d="M150 182 L150 142" stroke="#10b981" stroke-width="4" marker-end="url(#a)"/>
-  </g>
-  <!-- PANEL 2 -->
-  <g transform="translate(220,0)">
-    <line x1="14" y1="196" x2="206" y2="196" stroke="#334155" stroke-width="3"/>
-    <rect x="18" y="128" width="58" height="16" rx="4" fill="#f59e0b"/><rect x="40" y="144" width="10" height="52" fill="#b45309"/>
-    <g stroke="#38bdf8" stroke-width="11" stroke-linecap="round" stroke-linejoin="round" fill="none">
-      <polyline points="80,132 122,128 160,128 164,192"/><line x1="164" y1="192" x2="180" y2="192"/>
-    </g>
-    <circle cx="64" cy="118" r="13" fill="#38bdf8"/>
-    <rect x="106" y="110" width="30" height="12" rx="6" fill="#fbbf24"/>
-    <text x="120" y="88" text-anchor="middle" font-family="sans-serif" font-size="12" font-weight="700" fill="#10b981">aprieta glúteo</text>
-  </g>
-  <defs><marker id="a" viewBox="0 0 10 10" refX="5" refY="5" markerWidth="5" markerHeight="5" orient="auto"><path d="M0 0 L10 5 L0 10 Z" fill="#10b981"/></marker></defs>
-</svg>
+<rect width="440" height="240" rx="14" fill="#0e172a"/>
+<defs><marker id="a" viewBox="0 0 10 10" refX="5" refY="5" markerWidth="5" markerHeight="5" orient="auto"><path d="M0 0 L10 5 L0 10 Z" fill="#10b981"/></marker></defs>
+<g font-family="sans-serif" font-size="13" font-weight="700" fill="#94a3b8"><text x="110" y="24" text-anchor="middle">1 · INICIO</text><text x="330" y="24" text-anchor="middle">2 · FINAL</text></g>
+<line x1="220" y1="36" x2="220" y2="222" stroke="#1e293b" stroke-width="2"/>
+<g><line x1="10" y1="200" x2="210" y2="200" stroke="#334155" stroke-width="3"/><rect x="14" y="128" width="58" height="16" rx="4" fill="#f59e0b"/><rect x="36" y="144" width="10" height="56" fill="#b45309"/><line x1="118" y1="170" x2="150" y2="142" stroke="#141414" stroke-width="13" stroke-linecap="round"/><line x1="150" y1="142" x2="150" y2="190" stroke="#141414" stroke-width="12" stroke-linecap="round"/><g><path d="M144 184 L154 184 L168 191 Q170 196 165 197 L142 197 Q141 190 144 184 Z" fill="#F4F4F4" stroke="#1F1F1F" stroke-width="1.5"/><path d="M143 186 L152 186 L156 192 L143 192 Z" fill="#0056A3"/><path d="M152 191 Q160 188 163 193" stroke="#0056A3" stroke-width="2.5" fill="none"/><rect x="142" y="195" width="26" height="3" rx="1.5" fill="#1F1F1F" transform=""/></g><line x1="118" y1="170" x2="158" y2="140" stroke="#1F1F1F" stroke-width="13" stroke-linecap="round"/><line x1="158" y1="140" x2="160" y2="190" stroke="#1F1F1F" stroke-width="12" stroke-linecap="round"/><g><path d="M154 184 L164 184 L178 191 Q180 196 175 197 L152 197 Q151 190 154 184 Z" fill="#F4F4F4" stroke="#1F1F1F" stroke-width="1.5"/><path d="M153 186 L162 186 L166 192 L153 192 Z" fill="#0056A3"/><path d="M162 191 Q170 188 173 193" stroke="#0056A3" stroke-width="2.5" fill="none"/><rect x="152" y="195" width="26" height="3" rx="1.5" fill="#1F1F1F" transform=""/></g><line x1="78" y1="134" x2="60" y2="112" stroke="#F2C9A5" stroke-width="9" stroke-linecap="round"/><clipPath id="t1"><polygon points="69.30345848890815,143.66282390121316 86.69654151109185,124.33717609878684 125.82688735998266,161.30345848890815 110.17311264001734,178.69654151109185"/></clipPath><polygon points="69.30345848890815,143.66282390121316 86.69654151109185,124.33717609878684 125.82688735998266,161.30345848890815 110.17311264001734,178.69654151109185" fill="#1E4FA0" stroke="#1E4FA0" stroke-width="6" stroke-linejoin="round"/>
+ <g clip-path="url(#t1)" stroke="#cfe0ff" stroke-width="1.3" fill="none" opacity=".85"><path d="M81.56435473424091,154.17293918417676 L98,152 L108.2182317279818,144.66863141335355 M98,152 L99.95569910224003,169.9381121086222 M98,152 L94.52261068087002,131.7304325768111 M89.78217736712045,153.08646959208838 L96.261305340435,141.86521628840555"/></g>
+ <path d="M71.04276679112652,141.73025912097052 L94.8,149.12" stroke="#d9302b" stroke-width="2.2"/><rect x="91.3" y="149.12" width="7" height="9" rx="1.5" fill="#f4e6d3" stroke="#999" stroke-width=".8"/><circle cx="78" cy="134" r="9" fill="#B8BDC4"/><g transform="rotate(-10 60 112)">
+  <rect x="46" y="98" width="7" height="10" rx="3" fill="#B8BDC4"/>
+  <circle cx="60" cy="112" r="15" fill="#F2C9A5"/>
+  <path d="M45 114 Q44 102 54 99 L63 104 L59 110 L52 118 Z" fill="#1A1A1A"/>
+  <path d="M44 106 Q46 92 60 93 Q74 94 75 105 Z" fill="#0E2A5C"/>
+  <path d="M45 106 L32 109 L33 112 L47 111 Z" fill="#0E2A5C"/>
+  <rect x="64" y="109" width="11" height="7" rx="2" fill="none" stroke="#111" stroke-width="2.2"/><line x1="57" y1="111" x2="64" y2="111" stroke="#111" stroke-width="1.8"/>
+  <path d="M68 120 Q71 122 73 120" stroke="#7a4a35" stroke-width="1.5" fill="none"/>
+ </g><line x1="78" y1="134" x2="92" y2="150" stroke="#1E4FA0" stroke-width="11" stroke-linecap="round"/><line x1="92" y1="150" x2="112" y2="160" stroke="#C9CDD3" stroke-width="10" stroke-linecap="round"/><circle cx="107" cy="157.5" r="4" fill="#111"/><circle cx="112" cy="160" r="5" fill="#F2C9A5"/><polygon points="85.80000000000001,137.2 83.30000000000001,141.53012701892217 78.30000000000001,141.53012701892217 75.80000000000001,137.2 78.30000000000001,132.8698729810778 83.30000000000001,132.8698729810778" fill="#D45A2F" stroke="#fff" stroke-width=".8"/><rect x="100" y="154" width="34" height="12" rx="6" fill="#fbbf24"/></g><g transform="translate(220,0)"><line x1="10" y1="200" x2="210" y2="200" stroke="#334155" stroke-width="3"/><rect x="14" y="128" width="58" height="16" rx="4" fill="#f59e0b"/><rect x="36" y="144" width="10" height="56" fill="#b45309"/><line x1="124" y1="128" x2="154" y2="132" stroke="#141414" stroke-width="13" stroke-linecap="round"/><line x1="154" y1="132" x2="152" y2="190" stroke="#141414" stroke-width="12" stroke-linecap="round"/><g><path d="M146 184 L156 184 L170 191 Q172 196 167 197 L144 197 Q143 190 146 184 Z" fill="#F4F4F4" stroke="#1F1F1F" stroke-width="1.5"/><path d="M145 186 L154 186 L158 192 L145 192 Z" fill="#0056A3"/><path d="M154 191 Q162 188 165 193" stroke="#0056A3" stroke-width="2.5" fill="none"/><rect x="144" y="195" width="26" height="3" rx="1.5" fill="#1F1F1F" transform=""/></g><line x1="124" y1="128" x2="162" y2="130" stroke="#1F1F1F" stroke-width="13" stroke-linecap="round"/><line x1="162" y1="130" x2="162" y2="190" stroke="#1F1F1F" stroke-width="12" stroke-linecap="round"/><g><path d="M156 184 L166 184 L180 191 Q182 196 177 197 L154 197 Q153 190 156 184 Z" fill="#F4F4F4" stroke="#1F1F1F" stroke-width="1.5"/><path d="M155 186 L164 186 L168 192 L155 192 Z" fill="#0056A3"/><path d="M164 191 Q172 188 175 193" stroke="#0056A3" stroke-width="2.5" fill="none"/><rect x="154" y="195" width="26" height="3" rx="1.5" fill="#1F1F1F" transform=""/></g><line x1="78" y1="134" x2="58" y2="114" stroke="#F2C9A5" stroke-width="9" stroke-linecap="round"/><clipPath id="t2"><polygon points="79.68140939288098,146.8908053454209 76.31859060711902,121.10919465457911 122.48673154640711,116.39827518912121 125.51326845359289,139.6017248108788"/></clipPath><polygon points="79.68140939288098,146.8908053454209 76.31859060711902,121.10919465457911 122.48673154640711,116.39827518912121 125.51326845359289,139.6017248108788" fill="#1E4FA0" stroke="#1E4FA0" stroke-width="6" stroke-linejoin="round"/>
+ <g clip-path="url(#t2)" stroke="#cfe0ff" stroke-width="1.3" fill="none" opacity=".85"><path d="M93.43096711109455,144.70408118505827 L101,131 L101.71106812372747,118.51818894857726 M101,131 L114.05530368841491,141.42399494451433 M101,131 L85.55221879497664,120.16701076148753 M97.21548355554728,137.85204059252914 L93.27610939748831,125.58350538074376"/></g>
+ <path d="M79.34512751430478,144.3126442763367 L97.32,131.48" stroke="#d9302b" stroke-width="2.2"/><rect x="93.82" y="131.48" width="7" height="9" rx="1.5" fill="#f4e6d3" stroke="#999" stroke-width=".8"/><circle cx="78" cy="134" r="9" fill="#B8BDC4"/><g transform="rotate(-20 58 114)">
+  <rect x="44" y="100" width="7" height="10" rx="3" fill="#B8BDC4"/>
+  <circle cx="58" cy="114" r="15" fill="#F2C9A5"/>
+  <path d="M43 116 Q42 104 52 101 L61 106 L57 112 L50 120 Z" fill="#1A1A1A"/>
+  <path d="M42 108 Q44 94 58 95 Q72 96 73 107 Z" fill="#0E2A5C"/>
+  <path d="M43 108 L30 111 L31 114 L45 113 Z" fill="#0E2A5C"/>
+  <rect x="62" y="111" width="11" height="7" rx="2" fill="none" stroke="#111" stroke-width="2.2"/><line x1="55" y1="113" x2="62" y2="113" stroke="#111" stroke-width="1.8"/>
+  <path d="M66 122 Q69 124 71 122" stroke="#7a4a35" stroke-width="1.5" fill="none"/>
+ </g><line x1="78" y1="134" x2="96" y2="128" stroke="#1E4FA0" stroke-width="11" stroke-linecap="round"/><line x1="96" y1="128" x2="114" y2="118" stroke="#C9CDD3" stroke-width="10" stroke-linecap="round"/><circle cx="109.5" cy="120.5" r="4" fill="#111"/><circle cx="114" cy="118" r="5" fill="#F2C9A5"/><polygon points="86.60000000000001,132.8 84.10000000000001,137.1301270189222 79.10000000000001,137.1301270189222 76.60000000000001,132.8 79.10000000000001,128.46987298107783 84.10000000000001,128.46987298107783" fill="#D45A2F" stroke="#fff" stroke-width=".8"/><rect x="106" y="110" width="34" height="12" rx="6" fill="#fbbf24"/><text x="118" y="80" text-anchor="middle" font-family="sans-serif" font-size="12" font-weight="700" fill="#10b981">aprieta glúteo</text></g><path d="M150 186 L150 150" stroke="#10b981" stroke-width="4" marker-end="url(#a)"/></svg>

@@ -1,32 +1,26 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 440 240" width="880" height="480">
-  <rect width="440" height="240" rx="14" fill="#0e172a"/>
-  <g font-family="sans-serif" font-size="13" font-weight="700" fill="#94a3b8"><text x="110" y="24" text-anchor="middle">1 · INICIO</text><text x="330" y="24" text-anchor="middle">2 · FINAL</text></g>
-  <line x1="220" y1="36" x2="220" y2="222" stroke="#1e293b" stroke-width="2"/>
-  <g>
-    <line x1="14" y1="210" x2="206" y2="210" stroke="#334155" stroke-width="3"/>
-    <rect x="60" y="168" width="44" height="12" rx="4" fill="#f59e0b"/><rect x="76" y="180" width="10" height="30" fill="#b45309"/>
-    <rect x="122" y="146" width="22" height="12" rx="5" fill="#f59e0b"/>
-    <line x1="104" y1="36" x2="104" y2="54" stroke="#94a3b8" stroke-width="2"/>
-    <line x1="70" y1="56" x2="140" y2="56" stroke="#fbbf24" stroke-width="6" stroke-linecap="round"/>
-    <g stroke="#38bdf8" stroke-width="11" stroke-linecap="round" stroke-linejoin="round" fill="none">
-      <line x1="84" y1="164" x2="84" y2="116"/><polyline points="84,164 128,164 132,206"/>
-    </g>
-    <circle cx="78" cy="98" r="13" fill="#38bdf8"/>
-    <polyline points="86,116 100,86 104,60" stroke="#38bdf8" stroke-width="11" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
-  </g>
-  <g transform="translate(220,0)">
-    <line x1="14" y1="210" x2="206" y2="210" stroke="#334155" stroke-width="3"/>
-    <rect x="60" y="168" width="44" height="12" rx="4" fill="#f59e0b"/><rect x="76" y="180" width="10" height="30" fill="#b45309"/>
-    <rect x="122" y="146" width="22" height="12" rx="5" fill="#f59e0b"/>
-    <line x1="104" y1="36" x2="104" y2="116" stroke="#94a3b8" stroke-width="2"/>
-    <line x1="72" y1="118" x2="140" y2="118" stroke="#fbbf24" stroke-width="6" stroke-linecap="round"/>
-    <g stroke="#38bdf8" stroke-width="11" stroke-linecap="round" stroke-linejoin="round" fill="none">
-      <line x1="84" y1="164" x2="80" y2="118"/><polyline points="84,164 128,164 132,206"/>
-      <polyline points="82,122 70,142 100,118"/>
-    </g>
-    <circle cx="74" cy="100" r="13" fill="#38bdf8"/>
-    <path d="M150 60 L150 98" stroke="#10b981" stroke-width="4" marker-end="url(#a)"/>
-    <text x="160" y="52" text-anchor="middle" font-family="sans-serif" font-size="12" font-weight="700" fill="#10b981">barra al pecho</text>
-  </g>
-  <defs><marker id="a" viewBox="0 0 10 10" refX="5" refY="5" markerWidth="5" markerHeight="5" orient="auto"><path d="M0 0 L10 5 L0 10 Z" fill="#10b981"/></marker></defs>
-</svg>
+<rect width="440" height="240" rx="14" fill="#0e172a"/>
+<defs><marker id="a" viewBox="0 0 10 10" refX="5" refY="5" markerWidth="5" markerHeight="5" orient="auto"><path d="M0 0 L10 5 L0 10 Z" fill="#10b981"/></marker></defs>
+<g font-family="sans-serif" font-size="13" font-weight="700" fill="#94a3b8"><text x="110" y="24" text-anchor="middle">1 · INICIO</text><text x="330" y="24" text-anchor="middle">2 · FINAL</text></g>
+<line x1="220" y1="36" x2="220" y2="222" stroke="#1e293b" stroke-width="2"/>
+<g><line x1="10" y1="214" x2="210" y2="214" stroke="#334155" stroke-width="3"/><rect x="56" y="172" width="48" height="12" rx="4" fill="#f59e0b"/><rect x="74" y="184" width="10" height="30" fill="#b45309"/><rect x="124" y="148" width="24" height="12" rx="5" fill="#f59e0b"/><line x1="112" y1="34" x2="112" y2="52" stroke="#94a3b8" stroke-width="2"/><line x1="84" y1="120" x2="100" y2="96" stroke="#1E4FA0" stroke-width="10" stroke-linecap="round"/><line x1="100" y1="96" x2="108" y2="60" stroke="#aeb3ba" stroke-width="9" stroke-linecap="round"/><circle cx="108" cy="60" r="4.5" fill="#F2C9A5"/><line x1="82" y1="168" x2="128" y2="166" stroke="#1F1F1F" stroke-width="13" stroke-linecap="round"/><line x1="128" y1="166" x2="132" y2="206" stroke="#1F1F1F" stroke-width="12" stroke-linecap="round"/><g><path d="M126 200 L136 200 L150 207 Q152 212 147 213 L124 213 Q123 206 126 200 Z" fill="#F4F4F4" stroke="#1F1F1F" stroke-width="1.5"/><path d="M125 202 L134 202 L138 208 L125 208 Z" fill="#0056A3"/><path d="M134 207 Q142 204 145 209" stroke="#0056A3" stroke-width="2.5" fill="none"/><rect x="124" y="211" width="26" height="3" rx="1.5" fill="#1F1F1F" transform=""/></g><line x1="84" y1="120" x2="82" y2="94" stroke="#F2C9A5" stroke-width="9" stroke-linecap="round"/><clipPath id="t3"><polygon points="71.01127004979942,119.45880291874164 96.98872995020058,120.54119708125836 93.68985695518052,168.48707737313254 70.31014304481948,167.51292262686746"/></clipPath><polygon points="71.01127004979942,119.45880291874164 96.98872995020058,120.54119708125836 93.68985695518052,168.48707737313254 70.31014304481948,167.51292262686746" fill="#1E4FA0" stroke="#1E4FA0" stroke-width="6" stroke-linejoin="round"/>
+ <g clip-path="url(#t3)" stroke="#cfe0ff" stroke-width="1.3" fill="none" opacity=".85"><path d="M70.80093194830545,133.87503883117938 L83,144 L95.17434980293955,146.91143124178916 M83,144 L70.48542479606446,155.499392699836 M83,144 L96.32895535119657,130.1303731396332 M76.90046597415272,138.9375194155897 L89.66447767559828,137.0651865698166"/></g>
+ <path d="M73.60901603983953,119.56704233499332 L83.16,140.16" stroke="#d9302b" stroke-width="2.2"/><rect x="79.66" y="140.16" width="7" height="9" rx="1.5" fill="#f4e6d3" stroke="#999" stroke-width=".8"/><circle cx="84" cy="120" r="9" fill="#B8BDC4"/><g transform="rotate(0 82 94)">
+  <rect x="68" y="80" width="7" height="10" rx="3" fill="#B8BDC4"/>
+  <circle cx="82" cy="94" r="15" fill="#F2C9A5"/>
+  <path d="M67 96 Q66 84 76 81 L85 86 L81 92 L74 100 Z" fill="#1A1A1A"/>
+  <path d="M66 88 Q68 74 82 75 Q96 76 97 87 Z" fill="#0E2A5C"/>
+  <path d="M67 88 L54 91 L55 94 L69 93 Z" fill="#0E2A5C"/>
+  <rect x="86" y="91" width="11" height="7" rx="2" fill="none" stroke="#111" stroke-width="2.2"/><line x1="79" y1="93" x2="86" y2="93" stroke="#111" stroke-width="1.8"/>
+  <path d="M90 102 Q93 104 95 102" stroke="#7a4a35" stroke-width="1.5" fill="none"/>
+ </g><line x1="84" y1="120" x2="106" y2="94" stroke="#1E4FA0" stroke-width="11" stroke-linecap="round"/><line x1="106" y1="94" x2="114" y2="58" stroke="#C9CDD3" stroke-width="10" stroke-linecap="round"/><circle cx="112" cy="67" r="4" fill="#111"/><circle cx="114" cy="58" r="5" fill="#F2C9A5"/><polygon points="93.4,114.8 90.9,119.1301270189222 85.9,119.1301270189222 83.4,114.8 85.9,110.4698729810778 90.9,110.4698729810778" fill="#D45A2F" stroke="#fff" stroke-width=".8"/><line x1="74" y1="54" x2="150" y2="54" stroke="#fbbf24" stroke-width="6" stroke-linecap="round"/></g><g transform="translate(220,0)"><line x1="10" y1="214" x2="210" y2="214" stroke="#334155" stroke-width="3"/><rect x="56" y="172" width="48" height="12" rx="4" fill="#f59e0b"/><rect x="74" y="184" width="10" height="30" fill="#b45309"/><rect x="124" y="148" width="24" height="12" rx="5" fill="#f59e0b"/><line x1="112" y1="34" x2="112" y2="118" stroke="#94a3b8" stroke-width="2"/><line x1="82" y1="122" x2="76" y2="148" stroke="#1E4FA0" stroke-width="10" stroke-linecap="round"/><line x1="76" y1="148" x2="104" y2="124" stroke="#aeb3ba" stroke-width="9" stroke-linecap="round"/><circle cx="104" cy="124" r="4.5" fill="#F2C9A5"/><line x1="84" y1="168" x2="128" y2="166" stroke="#1F1F1F" stroke-width="13" stroke-linecap="round"/><line x1="128" y1="166" x2="132" y2="206" stroke="#1F1F1F" stroke-width="12" stroke-linecap="round"/><g><path d="M126 200 L136 200 L150 207 Q152 212 147 213 L124 213 Q123 206 126 200 Z" fill="#F4F4F4" stroke="#1F1F1F" stroke-width="1.5"/><path d="M125 202 L134 202 L138 208 L125 208 Z" fill="#0056A3"/><path d="M134 207 Q142 204 145 209" stroke="#0056A3" stroke-width="2.5" fill="none"/><rect x="124" y="211" width="26" height="3" rx="1.5" fill="#1F1F1F" transform=""/></g><line x1="82" y1="122" x2="76" y2="96" stroke="#F2C9A5" stroke-width="9" stroke-linecap="round"/><clipPath id="t4"><polygon points="69.01226994138423,122.56468391559198 94.98773005861577,121.43531608440802 95.6889570527542,167.49178447596722 72.3110429472458,168.50821552403278"/></clipPath><polygon points="69.01226994138423,122.56468391559198 94.98773005861577,121.43531608440802 95.6889570527542,167.49178447596722 72.3110429472458,168.50821552403278" fill="#1E4FA0" stroke="#1E4FA0" stroke-width="6" stroke-linejoin="round"/>
+ <g clip-path="url(#t4)" stroke="#cfe0ff" stroke-width="1.3" fill="none" opacity=".85"><path d="M70.0019018431427,136.34774339812424 L83,145 L95.37340490539191,146.76637369976558 M83,145 L71.4863496957804,157.02233262192257 M83,145 L95.12797545744345,130.64660976271986 M76.50095092157136,140.67387169906212 L89.06398772872173,137.82330488135995"/></g>
+ <path d="M71.60981595310739,122.45174713247359 L82.84,141.32" stroke="#d9302b" stroke-width="2.2"/><rect x="79.34" y="141.32" width="7" height="9" rx="1.5" fill="#f4e6d3" stroke="#999" stroke-width=".8"/><circle cx="82" cy="122" r="9" fill="#B8BDC4"/><g transform="rotate(-6 76 96)">
+  <rect x="62" y="82" width="7" height="10" rx="3" fill="#B8BDC4"/>
+  <circle cx="76" cy="96" r="15" fill="#F2C9A5"/>
+  <path d="M61 98 Q60 86 70 83 L79 88 L75 94 L68 102 Z" fill="#1A1A1A"/>
+  <path d="M60 90 Q62 76 76 77 Q90 78 91 89 Z" fill="#0E2A5C"/>
+  <path d="M61 90 L48 93 L49 96 L63 95 Z" fill="#0E2A5C"/>
+  <rect x="80" y="93" width="11" height="7" rx="2" fill="none" stroke="#111" stroke-width="2.2"/><line x1="73" y1="95" x2="80" y2="95" stroke="#111" stroke-width="1.8"/>
+  <path d="M84 104 Q87 106 89 104" stroke="#7a4a35" stroke-width="1.5" fill="none"/>
+ </g><line x1="82" y1="122" x2="70" y2="146" stroke="#1E4FA0" stroke-width="11" stroke-linecap="round"/><line x1="70" y1="146" x2="102" y2="122" stroke="#C9CDD3" stroke-width="10" stroke-linecap="round"/><circle cx="94" cy="128" r="4" fill="#111"/><circle cx="102" cy="122" r="5" fill="#F2C9A5"/><polygon points="84.60000000000001,126.80000000000001 82.10000000000001,131.1301270189222 77.10000000000001,131.1301270189222 74.60000000000001,126.80000000000001 77.10000000000001,122.46987298107781 82.10000000000001,122.46987298107781" fill="#D45A2F" stroke="#fff" stroke-width=".8"/><line x1="74" y1="120" x2="150" y2="120" stroke="#fbbf24" stroke-width="6" stroke-linecap="round"/><text x="160" y="52" text-anchor="middle" font-family="sans-serif" font-size="12" font-weight="700" fill="#10b981">barra al pecho</text><path d="M160 62 L160 100" stroke="#10b981" stroke-width="4" marker-end="url(#a)"/></g></svg>
