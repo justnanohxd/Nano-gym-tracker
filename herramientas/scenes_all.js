@@ -98,3 +98,8 @@ add('elevacion-rodillas',floor()+chair+side({head:[82,48],sh:[80,66],hip:[80,116
  floor()+chair+side({head:[82,48],sh:[80,66],hip:[80,116],kn:[124,108],an:[130,146],toe:10,el:[94,74],ha:[104,72]}),arrow([170,170],[170,120],['rodillas arriba',150,40]));
 for(const k in E) fs.writeFileSync(`${out}/${k}.svg`,E[k]);
 console.log(Object.keys(E).length);
+// sentadilla con barra (agregada)
+{const rack=ln([40,40],[40,200],5,'#64748b')+ln([180,40],[180,200],5,'#64748b');
+ const a=floor()+rack+side({head:[114,58],sh:[106,78],hip:[106,126],kn:[110,162],an:[108,196],el:[92,92],ha:[96,80]})+barH(66,146,80);
+ const b=floor()+rack+side({head:[128,104],sh:[118,122],hip:[82,154],kn:[130,158],an:[114,196],el:[104,136],ha:[108,124]})+barH(78,158,124);
+ fs.writeFileSync(`${out}/sentadilla-barra.svg`,frame(a,b,arrow([196,80],[196,130],['baja',196,70])));}
