@@ -1429,20 +1429,34 @@
       const mm = String(today.getMonth() + 1).padStart(2, '0');
       const dd = String(today.getDate()).padStart(2, '0');
       document.getElementById("session-date").value = `${yyyy}-${mm}-${dd}`;
+      autoSetDate = `${yyyy}-${mm}-${dd}`;
     }
+    let autoSetDate = null;
+    // v1.11.0: si la app quedó abierta desde otro día, al volver se pone la fecha de hoy
+    document.addEventListener("visibilitychange", () => {
+      if (document.visibilityState !== "visible" || editingHistoricDate) return;
+      const field = document.getElementById("session-date");
+      const today = ymdLocal(new Date());
+      if (field && field.value === autoSetDate && autoSetDate !== today) {
+        setTodayDate();
+        restoreDraftOverridesForCurrentDay();
+        renderSlots();
+      }
+    });
 
     function onDateManualChange() {
       const selected = document.getElementById("session-date").value;
       const u = getData()[currentUser];
       let hasHistory = !!(u.sessionLog && u.sessionLog[selected] && Object.keys(u.sessionLog[selected]).length > 0);
 
-      if (hasHistory) setEditMode(selected);
+      if (hasHistory) { setEditMode(selected); alignVariantsToLog(selected); }
       else {
         editingHistoricDate = null;
         document.getElementById("edit-mode-indicator").style.display = "none";
         document.getElementById("btn-main-save").innerText = "Guardar Sesión Oficial";
         document.getElementById("btn-main-save").style.background = "var(--primary)";
       }
+      restoreDraftOverridesForCurrentDay();
       renderSlots();
     }
 
@@ -1459,12 +1473,23 @@
       document.getElementById("btn-main-save").innerText = "Guardar Sesión Oficial";
       document.getElementById("btn-main-save").style.background = "var(--primary)";
       setTodayDate();
+      restoreDraftOverridesForCurrentDay();
       renderSlots();
+    }
+
+    // v1.11.0: un borrador solo vale para la fecha en que se pausó
+    function getDraftForCurrentDate(u) {
+      const dr = (u.sessionDrafts && u.sessionDrafts[`day_${currentRoutineDay}`]) || null;
+      if (!dr) return null;
+      const target = document.getElementById("session-date").value;
+      const dDate = dr._meta && dr._meta.date;
+      if (dDate) return dDate === target ? dr : null;
+      return target === ymdLocal(new Date()) ? dr : null; // borradores antiguos sin fecha: solo hoy
     }
 
     function restoreDraftOverridesForCurrentDay() {
       const u = getData()[currentUser];
-      const draft = (u.sessionDrafts && u.sessionDrafts[`day_${currentRoutineDay}`]) || null;
+      const draft = getDraftForCurrentDate(u);
       if (draft && draft._meta) {
         substitutedSlots = Object.assign({}, draft._meta.substituted || {});
         skippedSlots = Object.assign({}, draft._meta.skipped || {});
@@ -1549,8 +1574,9 @@
       const data = getData();
       const u = data[currentUser];
       if (!u.sessionDrafts) u.sessionDrafts = {};
-      if (!u.sessionDrafts[`day_${currentRoutineDay}`]) u.sessionDrafts[`day_${currentRoutineDay}`] = {};
+      if (!getDraftForCurrentDate(u)) u.sessionDrafts[`day_${currentRoutineDay}`] = {};
       u.sessionDrafts[`day_${currentRoutineDay}`]._meta = {
+        date: document.getElementById("session-date").value,
         substituted: Object.assign({}, substitutedSlots),
         skipped: Object.assign({}, skippedSlots)
       };
@@ -1584,7 +1610,7 @@
       const slots = getActiveSlots();
       const userObj = getData()[currentUser];
       const rpgStats = calculateRPGStats(userObj, currentUser);
-      const draft = (userObj.sessionDrafts && userObj.sessionDrafts[`day_${currentRoutineDay}`]) || null;
+      const draft = getDraftForCurrentDate(userObj);
       const targetDate = document.getElementById("session-date").value;
 
       let html = "";
@@ -1915,6 +1941,7 @@
       const slots = getActiveSlots();
       const currentDraft = {
         _meta: {
+          date: document.getElementById("session-date").value,
           substituted: Object.assign({}, substitutedSlots),
           skipped: Object.assign({}, skippedSlots)
         }
@@ -1973,6 +2000,7 @@
       if (!u.sessionLog) u.sessionLog = {};
       
       let isExistingSession = (editingHistoricDate === sessionDate) || (u.sessionLog[sessionDate] && Object.keys(u.sessionLog[sessionDate]).length > 0);
+      let removedSomething = false;
       if (!u.sessionLog[sessionDate]) u.sessionLog[sessionDate] = {};
 
       slots.forEach(slot => {
@@ -2013,7 +2041,10 @@
           setsArr.push({ weight: w, reps: r, rir: rir, done: done });
         }
 
-        if (!hasValidReps) return;
+        if (!hasValidReps) {
+          if (isExistingSession && u.sessionLog[sessionDate][activeName]) { delete u.sessionLog[sessionDate][activeName]; removedSomething = true; }
+          return;
+        }
 
         if (!u.baseHistory[activeName] && exerciseVolumeKg > 0) {
           u.baseHistory[activeName] = { weightKg: maxWeightSet, totalVolumeKg: Math.round(exerciseVolumeKg) };
@@ -2033,6 +2064,16 @@
           };
         }
       });
+
+      if (removedSomething) {
+        if (Object.keys(u.sessionLog[sessionDate]).length === 0) {
+          delete u.sessionLog[sessionDate];
+          u.totalLifetimeSessions = Math.max(0, (u.totalLifetimeSessions || 0) - 1);
+          u.completedMonths = Math.floor(u.totalLifetimeSessions / 12);
+        }
+        u.exerciseHistory = {};
+        rebuildExerciseHistoryFromSessionLog(u);
+      }
 
       if (!isExistingSession) {
         u.weekDone[currentRoutineDay - 1] = true;
@@ -2441,6 +2482,31 @@
       return best || [];
     }
 
+    function inferRoutineDay(dayLog) {
+      let best = 0, bestHits = 0;
+      [1, 2, 3].forEach(d => {
+        const hits = (programSlots[d] || []).filter(sl => sl.variants.some(v => dayLog[v.name])).length;
+        if (hits > bestHits) { best = d; bestHits = hits; }
+      });
+      return best;
+    }
+
+    // Al editar un día pasado, muestra la variante que se usó ese día (ej. hip thrust sentado)
+    function alignVariantsToLog(dateStr, day) {
+      if (currentUser === 'userCustom') return;
+      const data = getData();
+      const u = data[currentUser];
+      const dayLog = (u.sessionLog || {})[dateStr];
+      if (!dayLog) return;
+      if (!u.selectedVariants) u.selectedVariants = {};
+      let changed = false;
+      (programSlots[day || currentRoutineDay] || []).forEach(sl => {
+        const used = sl.variants.find(v => dayLog[v.name]);
+        if (used && getSelectedVariant(sl).name !== used.name) { u.selectedVariants[sl.slotId] = used.name; changed = true; }
+      });
+      if (changed) saveData(data);
+    }
+
     function collectPeriodStats(u, start, end) {
       const log = u.sessionLog || {};
       const dates = Object.keys(log).filter(d => d >= start && d <= end && Object.keys(log[d] || {}).some(n => validSetsOf(log[d][n].sets).length)).sort();
@@ -2625,7 +2691,10 @@
       document.getElementById("session-date").value = selectedCalDay;
       setEditMode(selectedCalDay);
       switchMainTab('workout');
-      renderSlots();
+      const dayLog = (getData()[currentUser].sessionLog || {})[selectedCalDay] || {};
+      const d = currentUser === 'userCustom' ? currentRoutineDay : (inferRoutineDay(dayLog) || currentRoutineDay);
+      alignVariantsToLog(selectedCalDay, d);
+      switchRoutineDay(d);
     }
 
     function setDietChoice(choice) {
