@@ -113,7 +113,22 @@
     .wardrobe-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 6px; }
     .w-item { background: var(--bg); border: 1px solid var(--card-border); border-radius: 10px; padding: 8px; font-size: 0.72rem; cursor: pointer; display: flex; flex-direction: column; justify-content: space-between; }
     .w-item.equipped { border-color: var(--success); background: rgba(16,185,129,0.12); }
-    .w-item.locked { opacity: 0.55; cursor: not-allowed; }
+    .w-item.locked { opacity: 0.85; cursor: not-allowed; }
+    .wardrobe-grid { grid-template-columns: repeat(3, 1fr); }
+    .w-item.w-wide { grid-column: 1 / -1; }
+    .w-item.inv { align-items: center; text-align: center; padding: 6px; gap: 2px; --rc: #64748b; }
+    .w-item.inv.r-raro { --rc: #38bdf8; } .w-item.inv.r-epico { --rc: #a855f7; } .w-item.inv.r-legendario { --rc: #fbbf24; }
+    .inv-icon { position: relative; width: 100%; aspect-ratio: 1; border-radius: 9px; border: 1.5px solid var(--rc); background: radial-gradient(circle at 50% 45%, color-mix(in srgb, var(--rc) 30%, transparent) 0%, #070d19 78%); display: flex; align-items: center; justify-content: center; margin-bottom: 4px; overflow: hidden; }
+    .inv-icon svg { width: 86%; height: 86%; }
+    .w-item.inv.locked .inv-icon { border-style: dashed; background: #0b1220; }
+    .w-item.inv.locked .inv-icon svg { filter: brightness(0) invert(0.42); opacity: 0.75; }
+    .w-item.inv.r-legendario:not(.locked) .inv-icon { animation: invShine 2.4s ease-in-out infinite; }
+    @keyframes invShine { 0%,100% { box-shadow: 0 0 4px rgba(251,191,36,0.25); } 50% { box-shadow: 0 0 12px rgba(251,191,36,0.6); } }
+    .w-item.inv.locked .inv-glow { display: none; }
+    .inv-badge { position: absolute; top: 3px; right: 4px; font-size: 0.7rem; }
+    .inv-name { font-size: 0.66rem; line-height: 1.15; color: #fff; }
+    .inv-sub { font-size: 0.58rem; color: var(--text-muted); line-height: 1.2; }
+    .w-item.inv .inv-rar { color: var(--rc); font-weight: 800; }
     .skill-branch-card { background: var(--bg); border: 1px solid var(--card-border); border-radius: 12px; padding: 10px; margin-bottom: 8px; }
     .reward-voucher { background: rgba(251,191,36,0.08); border: 1px dashed var(--gold); border-radius: 10px; padding: 9px 10px; margin-bottom: 7px; display: flex; justify-content: space-between; align-items: center; gap: 8px; }
     .reward-voucher.claimed { opacity: 0.6; border-style: solid; border-color: var(--success); }
@@ -813,16 +828,68 @@
       const aura = av.hat === "saiyan" ? `<ellipse cx="60" cy="86" rx="48" ry="66" fill="#fde047" opacity="0.16"/><ellipse cx="60" cy="86" rx="38" ry="56" fill="#fde047" opacity="0.18"/>` : "";
       // objetos en la mano (pixel art simple, en la mano derecha del dibujo)
       const hx = X + 44.5 * S, hy = Y + 50.5 * S;
-      const px = (x, y, w, h, c) => `<rect x="${(hx + x * S).toFixed(1)}" y="${(hy + y * S).toFixed(1)}" width="${(w * S).toFixed(1)}" height="${(h * S).toFixed(1)}" fill="${c}"/>`;
-      let hand = "";
-      if (av.acc === "shaker") hand = px(0, -7, 5, 1, "#0f172a") + px(0, -6, 5, 7, "#38bdf8") + px(1, -5, 1, 5, "#e0f2fe") + px(0, 1, 5, 1, "#0369a1");
-      else if (av.acc === "burger") hand = px(-1, -5, 7, 2, "#f59e0b") + px(-1, -3, 7, 1, "#22c55e") + px(-1, -2, 7, 1, "#7c2d12") + px(-1, -1, 7, 2, "#d97706") + px(1, -5, 1, 1, "#fef3c7") + px(3, -5, 1, 1, "#fef3c7");
-      else if (av.acc === "dumbbell") hand = px(-3, -1, 9, 1, "#94a3b8") + px(-4, -4, 2, 7, "#fbbf24") + px(5, -4, 2, 7, "#fbbf24") + px(-4, -4, 2, 1, "#fde68a") + px(5, -4, 2, 1, "#fde68a");
+      const hand = avHandItem(av.acc, hx, hy, S);
       return `
         <svg width="${size}" height="${size * 1.25}" viewBox="0 0 120 150" xmlns="http://www.w3.org/2000/svg" shape-rendering="crispEdges">
           ${aura}<ellipse cx="60" cy="146" rx="20" ry="3" fill="#000" opacity="0.3"/>${imgs}${hand}
         </svg>
       `;
+    }
+
+    // objetos en la mano dibujados en pixel art (coordenadas en pixeles del sprite)
+    const AV_HAND_BOX = { shaker: [0, -7, 5, 2], burger: [-1, -5, 6, 1], dumbbell: [-4, -4, 7, 3] };
+    function avHandItem(id, hx, hy, S) {
+      const px = (x, y, w, h, c) => `<rect x="${(hx + x * S).toFixed(1)}" y="${(hy + y * S).toFixed(1)}" width="${(w * S).toFixed(1)}" height="${(h * S).toFixed(1)}" fill="${c}"/>`;
+      if (id === "shaker") return px(0, -7, 5, 1, "#0f172a") + px(0, -6, 5, 7, "#38bdf8") + px(1, -5, 1, 5, "#e0f2fe") + px(0, 1, 5, 1, "#0369a1");
+      if (id === "burger") return px(-1, -5, 7, 2, "#f59e0b") + px(-1, -3, 7, 1, "#22c55e") + px(-1, -2, 7, 1, "#7c2d12") + px(-1, -1, 7, 2, "#d97706") + px(1, -5, 1, 1, "#fef3c7") + px(3, -5, 1, 1, "#fef3c7");
+      if (id === "dumbbell") return px(-3, -1, 9, 1, "#94a3b8") + px(-4, -4, 2, 7, "#fbbf24") + px(5, -4, 2, 7, "#fbbf24") + px(-4, -4, 2, 1, "#fde68a") + px(5, -4, 2, 1, "#fde68a");
+      return "";
+    }
+
+    // Íconos del vestidor: solo la prenda, recortada de su dibujo
+    const AV_BOUNDS = {"acc_female_belt_f":[24,43,40,49],"acc_female_straps_f":[17,40,47,46],"acc_male_belt_f":[23,43,41,49],"acc_male_straps_f":[15,40,49,46],"body_female_s1_f":[18,15,46,62],"body_female_s2_f":[18,15,46,62],"body_female_s3_f":[18,15,46,62],"body_female_s4_f":[18,15,46,62],"body_female_s5_f":[18,15,46,62],"body_male_s1_f":[17,15,47,62],"body_male_s2_f":[17,15,47,62],"body_male_s3_f":[17,15,47,62],"body_male_s4_f":[17,15,47,62],"body_male_s5_f":[17,15,47,62],"bottom_female_joggers_f":[24,46,40,56],"bottom_female_leg_titan_f":[24,47,40,57],"bottom_female_leggings_f":[25,46,39,55],"bottom_female_pants_black_f":[24,46,40,56],"bottom_female_pants_gold_f":[24,46,40,56],"bottom_female_short_dark_f":[24,45,40,53],"bottom_male_joggers_f":[22,44,42,56],"bottom_male_leg_titan_f":[22,45,42,57],"bottom_male_leggings_f":[22,46,42,55],"bottom_male_pants_black_f":[22,44,42,56],"bottom_male_pants_gold_f":[22,44,42,56],"bottom_male_short_dark_f":[22,45,42,53],"feet_female_armour_f":[23,56,41,64],"feet_female_shoes_f":[23,54,41,62],"feet_male_armour_f":[20,55,44,64],"feet_male_shoes_f":[20,54,44,62],"glasses_female_f":[24,27,40,33],"glasses_male_f":[24,27,40,33],"hair_female_anime_black_f":[22,10,44,27],"hair_female_anime_blonde_f":[22,10,44,27],"hair_female_anime_blue_f":[22,10,44,27],"hair_female_anime_chestnut_f":[22,10,44,27],"hair_female_anime_dbrown_f":[22,10,44,27],"hair_female_anime_gold_f":[22,10,44,27],"hair_female_anime_red_f":[22,10,44,27],"hair_female_long_black_f":[20,14,44,37],"hair_female_long_blonde_f":[20,14,44,37],"hair_female_long_blue_f":[20,14,44,37],"hair_female_long_chestnut_f":[20,14,44,37],"hair_female_long_dbrown_f":[20,14,44,37],"hair_female_long_gold_f":[20,14,44,37],"hair_female_long_red_f":[20,14,44,37],"hair_female_ponytail_black_f":[22,14,42,33],"hair_female_ponytail_blonde_f":[22,14,42,33],"hair_female_ponytail_blue_f":[22,14,42,33],"hair_female_ponytail_chestnut_f":[22,14,42,33],"hair_female_ponytail_dbrown_f":[22,14,42,33],"hair_female_ponytail_gold_f":[22,14,42,33],"hair_female_ponytail_red_f":[22,14,42,33],"hair_female_short_black_f":[22,13,43,30],"hair_female_short_blonde_f":[22,13,43,30],"hair_female_short_blue_f":[22,13,43,30],"hair_female_short_chestnut_f":[22,13,43,30],"hair_female_short_dbrown_f":[22,13,43,30],"hair_female_short_gold_f":[22,13,43,30],"hair_female_short_red_f":[22,13,43,30],"hair_male_anime_black_f":[22,10,44,27],"hair_male_anime_blonde_f":[22,10,44,27],"hair_male_anime_blue_f":[22,10,44,27],"hair_male_anime_chestnut_f":[22,10,44,27],"hair_male_anime_dbrown_f":[22,10,44,27],"hair_male_anime_gold_f":[22,10,44,27],"hair_male_anime_red_f":[22,10,44,27],"hair_male_long_black_f":[20,14,44,37],"hair_male_long_blonde_f":[20,14,44,37],"hair_male_long_blue_f":[20,14,44,37],"hair_male_long_chestnut_f":[20,14,44,37],"hair_male_long_dbrown_f":[20,14,44,37],"hair_male_long_gold_f":[20,14,44,37],"hair_male_long_red_f":[20,14,44,37],"hair_male_ponytail_black_f":[22,14,42,33],"hair_male_ponytail_blonde_f":[22,14,42,33],"hair_male_ponytail_blue_f":[22,14,42,33],"hair_male_ponytail_chestnut_f":[22,14,42,33],"hair_male_ponytail_dbrown_f":[22,14,42,33],"hair_male_ponytail_gold_f":[22,14,42,33],"hair_male_ponytail_red_f":[22,14,42,33],"hair_male_short_black_f":[22,13,43,30],"hair_male_short_blonde_f":[22,13,43,30],"hair_male_short_blue_f":[22,13,43,30],"hair_male_short_chestnut_f":[22,13,43,30],"hair_male_short_dbrown_f":[22,13,43,30],"hair_male_short_gold_f":[22,13,43,30],"hair_male_short_red_f":[22,13,43,30],"hat_female_cap_f":[18,6,45,28],"hat_female_headband_f":[22,21,42,27],"hat_female_laurel_f":[22,0,42,19],"hat_female_spartan_f":[21,7,43,36],"hat_male_cap_f":[18,6,45,28],"hat_male_headband_f":[22,21,42,27],"hat_male_laurel_f":[22,0,42,19],"hat_male_spartan_f":[21,7,43,36],"top_female_armor_gold_f":[19,33,45,49],"top_female_comp_neon_f":[19,34,45,48],"top_female_robe_mythic_b":[20,33,44,58],"top_female_robe_mythic_f":[19,34,45,48],"top_female_tank_dark_f":[24,34,40,47],"top_female_tee_blue_f":[21,34,43,47],"top_female_tee_pink_f":[21,34,43,47],"top_male_armor_gold_f":[17,32,47,49],"top_male_comp_neon_f":[17,32,47,47],"top_male_robe_mythic_b":[20,33,44,58],"top_male_robe_mythic_f":[17,32,47,47],"top_male_tank_dark_f":[23,32,41,47],"top_male_tee_blue_f":[18,32,46,47],"top_male_tee_pink_f":[18,32,46,47]};
+    const AV_RARITY = { headband: "raro", cap: "raro", spartan: "epico", laurel: "legendario", saiyan: "legendario", tank_dark: "raro", comp_neon: "epico", armor_gold: "epico", robe_mythic: "legendario", joggers: "raro", leg_titan: "epico", pants_gold: "epico", straps: "raro", belt: "raro", shaker: "raro", burger: "epico", dumbbell: "legendario" };
+    const AV_RARITY_NAME = { comun: "Común", raro: "Raro", epico: "Épico", legendario: "Legendario" };
+    function avItemThumb(slot, id, av) {
+      av = av || {};
+      const bt = av.body === "female" ? "female" : "male";
+      const skin = avNearest(av.skin || "#e0ac69", AV_SKINS);
+      const style = AV_HAIR_STYLES.includes(av.hair) ? av.hair : "short";
+      const hc = avNearest(av.hairColor || "#101414", AV_HAIR_COLORS);
+      const L = [];
+      const lay = n => { if (AV_BOUNDS[n]) L.push(n); };
+      let box = null, extra = "", under = "";
+      if (slot === "hat") {
+        if (id === "none") { lay(`body_${bt}_${skin}_f`); lay(`hair_${bt}_${style}_${hc}_f`); box = [18, 6, 46, 34]; }
+        else if (id === "saiyan") { lay(`hair_${bt}_${style}_gold_f`); under = "aura"; }
+        else lay(`hat_${bt}_${id}_f`);
+      } else if (slot === "top") { lay(`top_${bt}_${id}_b`); lay(`top_${bt}_${id}_f`); }
+      else if (slot === "bottom") { lay(`bottom_${bt}_${id}_f`); if (id === "leg_titan") lay(`feet_${bt}_armour_f`); }
+      else if (slot === "acc") {
+        if (id === "belt" || id === "straps") lay(`acc_${bt}_${id}_f`);
+        else if (AV_HAND_BOX[id]) { const b = AV_HAND_BOX[id]; extra = avHandItem(id, 0, 0, 1); box = [b[0], b[1], b[2] + 1, b[3] + 1]; }
+        else { extra = `<circle cx="8" cy="8" r="6" fill="none" stroke="#475569" stroke-width="1.6"/><line x1="3.8" y1="12.2" x2="12.2" y2="3.8" stroke="#475569" stroke-width="1.6"/>`; box = [0, 0, 16, 16]; }
+      } else if (slot === "hair") lay(`hair_${bt}_${id}_${hc}_f`);
+      else if (slot === "glasses") lay(`glasses_${bt}_f`);
+      else if (slot === "body") { const b2 = id === "female" ? "female" : "male"; ["body_" + b2 + "_" + skin + "_f", "feet_" + b2 + "_shoes_f", "bottom_" + b2 + "_short_dark_f", "top_" + b2 + "_tee_blue_f", "hair_" + b2 + "_" + style + "_" + hc + "_f"].forEach(lay); }
+      if (!box) {
+        box = [64, 64, 0, 0];
+        L.forEach(n => { const b = AV_BOUNDS[n]; box = [Math.min(box[0], b[0]), Math.min(box[1], b[1]), Math.max(box[2], b[2]), Math.max(box[3], b[3])]; });
+        if (box[2] <= box[0]) box = [16, 0, 48, 64];
+      }
+      const w = box[2] - box[0], h = box[3] - box[1], side = Math.max(w, h) + 4;
+      const vx = box[0] + w / 2 - side / 2, vy = box[1] + h / 2 - side / 2;
+      const glow = under === "aura" ? `<circle class="inv-glow" cx="${box[0] + w / 2}" cy="${box[1] + h / 2}" r="${side / 2}" fill="#fde047" opacity="0.28"/>` : "";
+      const imgs = L.map(n => `<image href="img/avatar/${n}.png" x="0" y="0" width="64" height="64" style="image-rendering:pixelated"/>`).join("");
+      return `<svg viewBox="${vx} ${vy} ${side} ${side}" xmlns="http://www.w3.org/2000/svg" shape-rendering="crispEdges" preserveAspectRatio="xMidYMid meet">${glow}${imgs}${extra}</svg>`;
+    }
+    function avInvCard({ slot, id, name, sub, equipped, locked, rarity, onclick }) {
+      const r = rarity || "comun";
+      return `<div class="w-item inv r-${r} ${equipped ? "equipped" : ""} ${locked ? "locked" : ""}" ${onclick && !locked ? `onclick="${onclick}"` : ""}>
+        <div class="inv-icon">${avItemThumb(slot, id, getData()[currentUser].avatar)}${locked ? '<span class="inv-badge">🔒</span>' : (equipped ? '<span class="inv-badge">✅</span>' : "")}</div>
+        <strong class="inv-name">${name}</strong>
+        <span class="inv-sub">${sub}</span>
+      </div>`;
     }
 
     function switchWardrobeTab(tab, btn) {
@@ -898,49 +965,31 @@
           { id: "long", name: "Cabello Largo" }
         ];
         wHtml += `
-          <div class="w-item ${u.avatar.body === 'male' ? 'equipped' : ''}" onclick="updateAvatarProp('body', 'male')">
-            <strong>💪 Complexión A</strong><span style="font-size:0.65rem; color:var(--text-muted);">Hombros anchos</span>
-          </div>
-          <div class="w-item ${u.avatar.body === 'female' ? 'equipped' : ''}" onclick="updateAvatarProp('body', 'female')">
-            <strong>🏃‍♀️ Complexión B</strong><span style="font-size:0.65rem; color:var(--text-muted);">Atlética estilizada</span>
-          </div>
-          <div class="w-item">
+          ${avInvCard({ slot: "body", id: "male", name: "Complexión A", sub: "Hombros anchos", equipped: u.avatar.body === "male", onclick: "updateAvatarProp('body', 'male')" })}
+          ${avInvCard({ slot: "body", id: "female", name: "Complexión B", sub: "Atlética", equipped: u.avatar.body === "female", onclick: "updateAvatarProp('body', 'female')" })}
+          ${avInvCard({ slot: "glasses", id: "glasses", name: "Lentes", sub: u.avatar.glasses ? "Puestos: tocar para sacar" : "Tocar para ponerlos", equipped: !!u.avatar.glasses, onclick: `updateAvatarProp('glasses', ${u.avatar.glasses ? 'false' : 'true'})` })}
+          <div class="w-item w-wide">
             <strong style="margin-bottom:4px;">🎨 Tono de Piel:</strong>
-            <div style="display:flex; gap:5px; flex-wrap:wrap;">
-              ${skins.map(c => `<div onclick="updateAvatarProp('skin', '${c}')" style="width:20px; height:20px; border-radius:50%; background:${c}; border:${u.avatar.skin === c ? '2px solid #38bdf8' : '1px solid #475569'}; cursor:pointer;"></div>`).join("")}
+            <div style="display:flex; gap:6px; flex-wrap:wrap;">
+              ${skins.map(c => `<div onclick="updateAvatarProp('skin', '${c}')" style="width:24px; height:24px; border-radius:50%; background:${c}; border:${u.avatar.skin === c ? '2px solid #38bdf8' : '1px solid #475569'}; cursor:pointer;"></div>`).join("")}
             </div>
           </div>
-          <div class="w-item">
+          <div class="w-item w-wide">
             <strong style="margin-bottom:4px;">🖌️ Color de Pelo:</strong>
-            <div style="display:flex; gap:5px; flex-wrap:wrap;">
-              ${hairColors.map(c => `<div onclick="updateAvatarProp('hairColor', '${c}')" style="width:20px; height:20px; border-radius:50%; background:${c}; border:${avNearest(u.avatar.hairColor || '#101414', AV_HAIR_COLORS) === AV_HAIR_COLORS[c] ? '2px solid #38bdf8' : '1px solid #475569'}; cursor:pointer;"></div>`).join("")}
+            <div style="display:flex; gap:6px; flex-wrap:wrap;">
+              ${hairColors.map(c => `<div onclick="updateAvatarProp('hairColor', '${c}')" style="width:24px; height:24px; border-radius:50%; background:${c}; border:${avNearest(u.avatar.hairColor || '#101414', AV_HAIR_COLORS) === AV_HAIR_COLORS[c] ? '2px solid #38bdf8' : '1px solid #475569'}; cursor:pointer;"></div>`).join("")}
             </div>
           </div>
-          <div class="w-item ${u.avatar.glasses ? 'equipped' : ''}" onclick="updateAvatarProp('glasses', ${u.avatar.glasses ? 'false' : 'true'})">
-            <strong>👓 Lentes</strong><span style="font-size:0.65rem; color:var(--text-muted);">${u.avatar.glasses ? 'Puestos: tocar para sacar' : 'Tocar para ponerlos'}</span>
-          </div>
-          ${hairs.map(h => `
-            <div class="w-item ${u.avatar.hair === h.id ? 'equipped' : ''}" onclick="updateAvatarProp('hair', '${h.id}')">
-              <strong>💇 ${h.name}</strong><span style="font-size:0.65rem; color:var(--success);">Disponible</span>
-            </div>
-          `).join("")}
+          ${hairs.map(h => avInvCard({ slot: "hair", id: h.id, name: h.name, sub: "Peinado", equipped: u.avatar.hair === h.id, onclick: `updateAvatarProp('hair', '${h.id}')` })).join("")}
         `;
       } else {
         const list = wardrobeCatalog[currentWardrobeTab] || [];
         list.forEach(item => {
           const unlocked = item.check(stats);
           const isEquipped = u.avatar[currentWardrobeTab] === item.id;
-          wHtml += `
-            <div class="w-item ${isEquipped ? 'equipped' : ''} ${!unlocked ? 'locked' : ''}" onclick="${unlocked ? `updateAvatarProp('${currentWardrobeTab}', '${item.id}')` : ''}">
-              <div style="display:flex; justify-content:space-between;">
-                <strong>${item.name}</strong>
-                <span>${isEquipped ? '✅' : (unlocked ? '🔓' : '🔒')}</span>
-              </div>
-              <span style="font-size:0.64rem; color:${unlocked ? 'var(--primary)' : 'var(--gold)'}; margin-top:3px;">
-                ${isEquipped ? 'Equipado' : (unlocked ? 'Tocar para equipar' : `Requiere: ${item.reqText}`)}
-              </span>
-            </div>
-          `;
+          const rar = AV_RARITY[item.id] || "comun";
+          const sub = `<span class="inv-rar">${AV_RARITY_NAME[rar]}</span> · ${isEquipped ? "Equipado" : (unlocked ? "Disponible" : item.reqText)}`;
+          wHtml += avInvCard({ slot: currentWardrobeTab, id: item.id, name: item.name, sub, equipped: isEquipped, locked: !unlocked, rarity: rar, onclick: `updateAvatarProp('${currentWardrobeTab}', '${item.id}')` });
         });
       }
       grid.innerHTML = wHtml;
