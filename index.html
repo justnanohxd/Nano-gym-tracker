@@ -57,6 +57,11 @@
     .target-badge { font-size: 0.68rem; color: #cbd5e1; background: #1e293b; padding: 2px 6px; border-radius: 6px; font-weight: 600; display: inline-block; margin-bottom: 6px; margin-right: 4px; }
     .mastery-badge { font-size: 0.68rem; color: var(--gold); background: rgba(251, 191, 36, 0.14); border: 1px solid rgba(251, 191, 36, 0.35); padding: 2px 6px; border-radius: 6px; font-weight: 700; display: inline-block; margin-bottom: 6px; }
     .bio-note { font-size: 0.7rem; color: #38bdf8; background: rgba(56, 189, 248, 0.08); padding: 5px 8px; border-radius: 8px; margin-bottom: 6px; border-left: 3px solid var(--primary); }
+    .sug-actions { display: flex; gap: 6px; flex-wrap: wrap; margin-top: 5px; }
+    .sug-btn { background: rgba(251,191,36,0.14); border: 1px solid rgba(251,191,36,0.5); color: #fde68a; border-radius: 7px; padding: 4px 8px; font-size: 0.68rem; font-weight: 700; cursor: pointer; }
+    .sug-btn.quiet { background: transparent; border-color: #475569; color: var(--text-muted); font-weight: 600; }
+    .step-editor { display: none; align-items: center; gap: 5px; flex-wrap: wrap; margin-top: 6px; color: var(--text-muted); }
+    .step-editor input, .step-editor select { background: var(--bg); color: #fff; border: 1px solid var(--card-border); border-radius: 6px; padding: 3px 5px; font-size: 0.72rem; width: 58px; }
     .ai-suggest { font-size: 0.7rem; background: rgba(245, 158, 11, 0.12); color: #fbbf24; padding: 5px 8px; border-radius: 8px; margin-bottom: 8px; border-left: 3px solid var(--accent); }
     .slot-actions-strip { display: flex; justify-content: flex-end; gap: 6px; margin-bottom: 8px; }
     .btn-slot-action { background: #1e293b; border: 1px solid var(--card-border); color: #cbd5e1; padding: 4px 8px; border-radius: 6px; font-size: 0.68rem; font-weight: 700; cursor: pointer; }
@@ -674,6 +679,7 @@
 
     function ensureUserDefaults(u, userKey) {
       if (!u.selectedVariants) u.selectedVariants = {};
+      if (!u.loadSteps) u.loadSteps = {};
       if (!u.exerciseHistory) u.exerciseHistory = {};
       if (!u.sessionLog) u.sessionLog = {};
       if (!u.baseHistory) u.baseHistory = {};
@@ -1651,20 +1657,7 @@
         const history = userObj.exerciseHistory ? userObj.exerciseHistory[activeName] : null;
         const loggedSession = (userObj.sessionLog && userObj.sessionLog[targetDate] && userObj.sessionLog[targetDate][activeName]) ? userObj.sessionLog[targetDate][activeName] : null;
 
-        let suggestion = "💡 Registra técnica estricta con RIR 2–3.";
-        if (history && history.sets && history.sets.length > 0) {
-          const validSets = history.sets.filter(s => s.reps > 0);
-          if (validSets.length > 0) {
-            const allGoodRir = validSets.every(s => (s.rir !== undefined && s.rir !== null ? s.rir : 2) >= 2);
-            const targetHighReps = parseInt(slot.targetReps.split("-")[1] || slot.targetReps.split("-")[0]);
-            const allHighReps = validSets.every(s => s.reps >= targetHighReps);
-            if (allGoodRir && allHighReps) {
-              suggestion = `🔥 ¡Dominado el ${history.date} con RIR seguro! Hoy toca subir el peso mínimo (+1.25 a +2.5 kg o +5 lb).`;
-            } else {
-              suggestion = `🎯 Última vez (${history.date}): Mantén peso hoy para consolidar repeticiones con RIR 2–3.`;
-            }
-          }
-        }
+        const suggestion = buildLoadSuggestion(slot, activeName, history, userObj);
 
         const isSuper = slot.isSuperset ? "superset" : "";
         const isSubClass = isSubstituted ? "substituted" : "";
@@ -1713,7 +1706,7 @@
               <span class="mastery-badge">${exLvl >= 10 ? '👑' : '⭐'} Nv. ${exLvl} (${exXP} XP)</span>
             </div>
             <div class="bio-note">🛡️ <strong>Seguridad:</strong> ${activeBio}</div>
-            <div class="ai-suggest">${suggestion}</div>
+            <div class="ai-suggest" id="sug-${slot.slotId}">${suggestion}</div>
 
             <div class="set-row header">
               <span>#</span>
@@ -1774,6 +1767,112 @@
 
       container.innerHTML = html;
       updateLiveTonnageAndCalories();
+    }
+
+    /* ===== v2.2: sugerencia de subir peso según el salto de cada máquina ===== */
+    const LOAD_STEP_PRESETS = { kg: [1, 1.25, 2, 2.5, 5, 10], lb: [2.5, 5, 6, 7, 10, 15] };
+    function weightUnitOf(w) { const t = String(w || "").toLowerCase(); return t.includes("lb") ? "lb" : (t.includes("kg") ? "kg" : null); }
+    function getLoadStep(u, name, lastW) {
+      const cfg = u && u.loadSteps ? u.loadSteps[name] : null;
+      if (cfg && cfg.step > 0 && (cfg.unit === "kg" || cfg.unit === "lb")) return { step: cfg.step, unit: cfg.unit, saved: true };
+      const unit = weightUnitOf(lastW) || "kg";
+      return { step: unit === "lb" ? 5 : 2.5, unit, saved: false };
+    }
+    function fmtLoadNum(v) { return String(Math.round(v * 100) / 100); }
+    // "160 lb" -> "165 lb"; "20 kg c/l" -> "22.5 kg c/l"; "130/130 lb" -> "135/135 lb"
+    function bumpWeightString(w, cfg) {
+      const t = String(w || "").toLowerCase();
+      if (!t || t.includes("corp") || t.includes("libre")) return null;
+      const nums = t.match(/\d+(?:[.,]\d+)?/g);
+      if (!nums) return null;
+      const from = weightUnitOf(t) || cfg.unit;
+      const perSide = t.includes("c/l") || t.includes("lado");
+      const out = nums.map(n => {
+        let v = parseFloat(n.replace(",", "."));
+        if (from !== cfg.unit) { v = from === "lb" ? v * 0.453592 : v / 0.453592; v = Math.round(v / cfg.step) * cfg.step; }
+        return fmtLoadNum(v + cfg.step);
+      });
+      const joined = out.join("/");
+      return `${t.includes(",") ? joined.replace(/\./g, ",") : joined} ${cfg.unit}${perSide ? " c/l" : ""}`;
+    }
+    function heaviestSet(sets, isDual) {
+      let best = null, bestKg = -1;
+      sets.forEach(st => { const kg = parseWeightToKg(st.weight, isDual); if (kg > bestKg) { bestKg = kg; best = st; } });
+      return best;
+    }
+    function buildLoadSuggestion(slot, activeName, history, userObj) {
+      const exIdx = masterExerciseCatalog.findIndex(e => e.name === activeName);
+      const ex = masterExerciseCatalog[exIdx] || {};
+      const bodyweight = isBodyweightExercise(activeName);
+      const sets = history && history.sets ? history.sets.filter(st => st.reps > 0) : [];
+      const top = heaviestSet(sets, !!ex.isDual);
+      const cfg = getLoadStep(userObj, activeName, top ? top.weight : getDefaultWeightForUser(ex, currentUser));
+      const stepLabel = `${fmtLoadNum(cfg.step)} ${cfg.unit}`;
+      const stepBtn = bodyweight ? "" : `<button class="sug-btn quiet" onclick="toggleStepEditor('${slot.slotId}')">⚙️ Esta máquina sube de ${stepLabel}${cfg.saved ? "" : " (ajustar)"}</button>`;
+      const editor = bodyweight ? "" : `
+        <div class="step-editor" id="step-ed-${slot.slotId}">
+          <span>Sube de</span>
+          <input type="number" inputmode="decimal" step="any" min="0.25" id="step-v-${slot.slotId}" value="${fmtLoadNum(cfg.step)}" list="step-list-${cfg.unit}">
+          <select id="step-u-${slot.slotId}"><option value="kg" ${cfg.unit === "kg" ? "selected" : ""}>kg</option><option value="lb" ${cfg.unit === "lb" ? "selected" : ""}>lb</option></select>
+          <button class="sug-btn" onclick="saveLoadStep('${slot.slotId}', ${exIdx})">Guardar</button>
+        </div>`;
+      let text = "💡 Registra técnica estricta con RIR 2–3.", action = "";
+      const hd = history && history.date ? history.date.split("-") : [];
+      const when = hd.length === 3 ? `El ${parseInt(hd[2])}/${parseInt(hd[1])}` : "La última vez";
+      if (top) {
+        const range = String(slot.targetReps || "").split("-");
+        const topReps = parseInt(range[1] || range[0]) || 0;
+        const lowReps = parseInt(range[0]) || topReps;
+        const allMargin = sets.every(st => (st.rir !== undefined && st.rir !== null ? st.rir : 2) >= 2);
+        const allTop = sets.every(st => st.reps >= topReps);
+        const minReps = Math.min(...sets.map(st => st.reps));
+        if (allTop && allMargin) {
+          const next = bodyweight ? null : bumpWeightString(top.weight, cfg);
+          if (next) {
+            text = `🔥 ${when} hiciste ${topReps} reps en todas las series con margen (${top.weight}). Hoy toca subir a <strong>${next}</strong>.`;
+            action = `<button class="sug-btn" onclick="applySuggestedWeight('${slot.slotId}', '${next.replace(/'/g, "")}', ${lowReps})">⬆️ Usar ${next}</button>`;
+          } else {
+            text = `🔥 ${when} hiciste ${topReps} reps en todas las series con margen. Hoy intenta <strong>1 rep más</strong> por serie.`;
+          }
+        } else if (allTop) {
+          text = `🎯 ${when} llegaste a ${topReps} reps${bodyweight ? "" : ` con ${top.weight}`}, pero cerca del fallo. ${bodyweight ? "Repite esas reps" : "Mantén el peso"} hasta hacerlas con RIR 2 o más.`;
+        } else {
+          text = bodyweight ? `🎯 ${when} hiciste mínimo ${minReps} reps por serie. Busca 1 rep más por serie hasta llegar a ${topReps} con margen.` : `🎯 ${when}: ${top.weight}, mínimo ${minReps} reps. Mantén el peso y busca 1 rep más por serie; al llegar a ${topReps} con margen, toca subir.`;
+        }
+      }
+      const btns = action || stepBtn ? `<div class="sug-actions">${action}${stepBtn}</div>` : "";
+      return `${text}${btns}${editor}`;
+    }
+    function toggleStepEditor(slotId) {
+      const el = document.getElementById(`step-ed-${slotId}`);
+      if (el) el.style.display = el.style.display === "flex" ? "none" : "flex";
+    }
+    function saveLoadStep(slotId, exIdx) {
+      const ex = masterExerciseCatalog[exIdx];
+      const v = parseFloat(String(document.getElementById(`step-v-${slotId}`).value).replace(",", "."));
+      const unit = document.getElementById(`step-u-${slotId}`).value;
+      if (!ex || !(v > 0) || v > 50) { alert("Escribe cuánto sube la máquina, por ejemplo 2.5, 5 o 6."); return; }
+      const data = getData();
+      const u = data[currentUser];
+      if (!u.loadSteps) u.loadSteps = {};
+      u.loadSteps[ex.name] = { step: v, unit };
+      saveData(data);
+      const slot = getActiveSlots().find(sl => sl.slotId === slotId);
+      const box = document.getElementById(`sug-${slotId}`);
+      if (slot && box) box.innerHTML = buildLoadSuggestion(slot, ex.name, (u.exerciseHistory || {})[ex.name], u);
+    }
+    function applySuggestedWeight(slotId, weight, reps) {
+      const slot = getActiveSlots().find(sl => sl.slotId === slotId);
+      if (!slot) return;
+      for (let n = 1; n <= slot.targetSets; n++) {
+        const chk = document.getElementById(`chk-${slotId}-${n}`);
+        if (chk && chk.classList.contains("completed")) continue;
+        const w = document.getElementById(`w-${slotId}-${n}`), r = document.getElementById(`r-${slotId}-${n}`);
+        if (w) w.value = weight;
+        if (r && reps) r.value = reps;
+      }
+      updateLiveTonnageAndCalories();
+      if (typeof showToast === "function") showToast(`Peso puesto en ${weight}`);
     }
 
     function onCustomExerciseChange(sIdx, newName) {
@@ -3087,6 +3186,7 @@
             }
 
             if (impU.selectedVariants) Object.assign(currentData[u].selectedVariants, impU.selectedVariants);
+            if (impU.loadSteps) currentData[u].loadSteps = Object.assign(currentData[u].loadSteps || {}, impU.loadSteps);
             if (impU.avatar) Object.assign(currentData[u].avatar, impU.avatar);
             if (impU.vouchers) currentData[u].vouchers = impU.vouchers;
             if (Array.isArray(impU.achievements)) currentData[u].achievements = Array.from(new Set([...(currentData[u].achievements || []), ...impU.achievements]));
@@ -3161,5 +3261,6 @@
       });
     };
   </script>
+<datalist id="step-list-kg"><option value="1"><option value="1.25"><option value="2"><option value="2.5"><option value="5"><option value="10"></datalist><datalist id="step-list-lb"><option value="2.5"><option value="5"><option value="6"><option value="7"><option value="10"><option value="15"></datalist>
 </body>
 </html>
