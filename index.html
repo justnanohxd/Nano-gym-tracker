@@ -6,6 +6,8 @@
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
   <meta name="theme-color" content="#070d19" />
+  <!-- Seguridad: la app solo puede conectarse a Google Gemini y a Open Food Facts; no carga código de otros sitios -->
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; connect-src 'self' https://generativelanguage.googleapis.com https://world.openfoodfacts.org; worker-src 'self'; manifest-src 'self'; object-src 'none'; base-uri 'self'; form-action 'none'; frame-src 'none'" />
   <title>Nano Gym Tracker PRO v2.1.0</title>
   <link rel="manifest" href="manifest.webmanifest" />
   <link rel="icon" type="image/png" sizes="192x192" href="icons/icon-192.png" />
@@ -410,10 +412,13 @@
           2. Toca <b>Create API key</b> y copia la clave.<br>
           3. Pégala aquí y toca Guardar.<br>
           Si tu proyecto de Google tiene la facturación activada (por ejemplo, para usar los créditos de Google AI Pro), se usa el plan de pago; si no, el gratis.
-          La clave queda solo en este teléfono y no va en el respaldo.
+          <div style="margin-top:6px; padding:7px 8px; border:1px solid var(--card-border); border-radius:8px; background:var(--bg);">
+            🔒 <b>Privacidad:</b> tu contraseña de Google se escribe solo en la página de Google, nunca en esta app. La app no tiene servidor: la foto viaja cifrada directo de tu teléfono a Google y nada se guarda en GitHub. La clave no va en el respaldo y puedes borrarla o cambiarla en Google AI Studio cuando quieras.
+          </div>
         </div>
         <a class="btn-secondary" style="display:block; text-align:center; margin:8px 0; text-decoration:none;" href="https://aistudio.google.com/apikey" target="_blank" rel="noopener">🔑 Abrir Google AI Studio</a>
         <input type="password" id="gemini-key-input" class="input-box" placeholder="Pega aquí tu clave (empieza con AIza…)" autocomplete="off">
+        <label style="display:flex; gap:6px; align-items:center; font-size:0.7rem; color:var(--text-muted); margin-top:6px;"><input type="checkbox" id="gemini-remember"> Recordar la clave en este teléfono (si no, se borra al cerrar la app)</label>
         <div style="display:flex; gap:6px; margin-top:6px;">
           <button class="save-btn" style="flex:2;" onclick="saveGeminiKey()">Guardar</button>
           <button class="btn-secondary" style="flex:1;" onclick="testGeminiKey()">Probar</button>
@@ -1984,7 +1989,10 @@
     function fEsc(t) { return String(t == null ? "" : t).replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c])); }
     function fNum(v) { const n = parseFloat(String(v == null ? "" : v).replace(",", ".")); return isFinite(n) ? n : 0; }
     function fRound(v) { return Math.round(v); }
-    function getGeminiKey() { try { return localStorage.getItem(GEMINI_KEY_LS) || ""; } catch (e) { return ""; } }
+    // La clave de Gemini NO es la contraseña de Google: la app nunca ve esa contraseña (se escribe en la página de Google).
+    // Por defecto la clave vive solo mientras la app está abierta (sessionStorage); "Recordar" la deja en este teléfono.
+    function getGeminiKey() { try { return sessionStorage.getItem(GEMINI_KEY_LS) || localStorage.getItem(GEMINI_KEY_LS) || ""; } catch (e) { return ""; } }
+    function geminiKeyRemembered() { try { return !!localStorage.getItem(GEMINI_KEY_LS); } catch (e) { return false; } }
     function foodDate() { const el = document.getElementById("food-date"); if (el && !el.value) el.value = ymdLocal(new Date()); return el ? el.value : ymdLocal(new Date()); }
     function mealByHour() { const h = new Date().getHours(); return h < 11 ? "desayuno" : h < 16 ? "almuerzo" : h < 20 ? "once" : "cena"; }
     function setFoodStatus(t) { const el = document.getElementById("food-status"); if (el) el.innerHTML = t || ""; }
@@ -2041,7 +2049,7 @@
         </div>`).join("") : `<div class="food-status">Todavía no hay comidas este día. Saca una foto al plato o escanea un código de barras.</div>`;
       document.querySelectorAll("#food-list img[data-foto]").forEach(async img => { const d = await foodPhotoGet(img.dataset.foto); if (d) img.src = d; else img.replaceWith(Object.assign(document.createElement("div"), { className: "food-thumb", innerText: "🍽️" })); });
       const st = document.getElementById("gemini-state");
-      if (st) st.innerHTML = getGeminiKey() ? "✅ Gemini conectado en este teléfono." : "⚪ Gemini sin conectar: la foto del plato quedará guardada, pero tendrás que escribir los alimentos tú.";
+      if (st) st.innerHTML = getGeminiKey() ? (geminiKeyRemembered() ? "✅ Gemini conectado y recordado en este teléfono." : "✅ Gemini conectado hasta que cierres la app.") : "⚪ Gemini sin conectar: la foto del plato quedará guardada, pero tendrás que escribir los alimentos tú.";
     }
     function editFoodGoal() {
       const data = getData(); const u = data[currentUser];
@@ -2121,11 +2129,16 @@
     function saveGeminiKey() {
       const v = (document.getElementById("gemini-key-input").value || "").trim();
       if (!v) { alert("Pega primero la clave que copiaste en Google AI Studio."); return; }
-      try { localStorage.setItem(GEMINI_KEY_LS, v); } catch (e) { alert("Este navegador no deja guardar la clave."); return; }
+      if (!/^AIza[0-9A-Za-z_\-]{30,}$/.test(v)) { alert("Eso no parece una clave de Gemini (empieza con AIza). Nunca pegues aquí tu contraseña de Google."); return; }
+      const remember = document.getElementById("gemini-remember").checked;
+      try {
+        sessionStorage.setItem(GEMINI_KEY_LS, v);
+        if (remember) localStorage.setItem(GEMINI_KEY_LS, v); else localStorage.removeItem(GEMINI_KEY_LS);
+      } catch (e) { alert("Este navegador no deja guardar la clave."); return; }
       document.getElementById("gemini-key-input").value = "";
-      renderFoodView(); alert("✅ Clave guardada en este teléfono. Toca Probar para revisar que funciona.");
+      renderFoodView(); alert(remember ? "✅ Clave guardada solo en este teléfono. Toca Probar para revisar que funciona." : "✅ Clave lista hasta que cierres la app. Toca Probar para revisar que funciona.");
     }
-    function removeGeminiKey() { try { localStorage.removeItem(GEMINI_KEY_LS); } catch (e) {} renderFoodView(); }
+    function removeGeminiKey() { try { localStorage.removeItem(GEMINI_KEY_LS); sessionStorage.removeItem(GEMINI_KEY_LS); } catch (e) {} renderFoodView(); }
     async function testGeminiKey() {
       const key = getGeminiKey(); if (!key) { alert("Primero guarda una clave."); return; }
       const st = document.getElementById("gemini-state"); st.innerText = "Probando…";
