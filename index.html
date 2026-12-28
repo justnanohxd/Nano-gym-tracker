@@ -8,7 +8,7 @@
   <meta name="theme-color" content="#070d19" />
   <!-- Seguridad: la app solo puede conectarse a Google Gemini y a Open Food Facts; no carga código de otros sitios -->
   <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; connect-src 'self' https://generativelanguage.googleapis.com https://world.openfoodfacts.org; worker-src 'self'; manifest-src 'self'; object-src 'none'; base-uri 'self'; form-action 'none'; frame-src 'none'" />
-  <title>Nano Gym Tracker PRO v2.2.0</title>
+  <title>Nano Gym Tracker PRO v2.2.1</title>
   <link rel="manifest" href="manifest.webmanifest" />
   <link rel="icon" type="image/png" sizes="192x192" href="icons/icon-192.png" />
   <link rel="apple-touch-icon" href="icons/icon-192.png" />
@@ -178,7 +178,7 @@
       <div class="brand-box">
         <div class="mini-avatar-wrap" id="header-mini-avatar" onclick="switchMainTab('rpg')" title="Ver Perfil RPG"></div>
         <div>
-          <h1>⚡ Nano Gym PRO <span style="font-size: 0.66rem; color: var(--gold);">v2.2.0</span></h1>
+          <h1>⚡ Nano Gym PRO <span style="font-size: 0.66rem; color: var(--gold);">v2.2.1</span></h1>
           <div style="font-size: 0.64rem; color: var(--text-muted);" id="header-lvl-badge">Nv. 1 • Atleta</div>
         </div>
       </div>
@@ -409,7 +409,7 @@
         <div style="font-size:0.72rem; color:var(--text-muted); margin-top:8px; line-height:1.45;">
           <div id="gemini-state" style="margin-bottom:6px;"></div>
           1. Abre Google AI Studio y entra con tu cuenta de Google.<br>
-          2. Toca <b>Create API key</b> y copia la clave.<br>
+          2. Toca <b>Create API key</b> y cópiala con su botón de copiar. Empieza con <b>AQ.</b> (A y Q mayúsculas, y un punto).<br>
           3. Pégala aquí y toca Guardar.<br>
           Si tu proyecto de Google tiene la facturación activada (por ejemplo, para usar los créditos de Google AI Pro), se usa el plan de pago; si no, el gratis.
           <div style="margin-top:6px; padding:7px 8px; border:1px solid var(--card-border); border-radius:8px; background:var(--bg);">
@@ -417,7 +417,7 @@
           </div>
         </div>
         <a class="btn-secondary" style="display:block; text-align:center; margin:8px 0; text-decoration:none;" href="https://aistudio.google.com/apikey" target="_blank" rel="noopener">🔑 Abrir Google AI Studio</a>
-        <input type="password" id="gemini-key-input" class="input-box" placeholder="Pega aquí tu clave (empieza con AIza…)" autocomplete="off">
+        <input type="password" id="gemini-key-input" class="input-box" placeholder="Pega aquí tu clave (empieza con AQ.)" autocomplete="off">
         <label style="display:flex; gap:6px; align-items:center; font-size:0.7rem; color:var(--text-muted); margin-top:6px;"><input type="checkbox" id="gemini-remember"> Recordar la clave en este teléfono (si no, se borra al cerrar la app)</label>
         <div style="display:flex; gap:6px; margin-top:6px;">
           <button class="save-btn" style="flex:2;" onclick="saveGeminiKey()">Guardar</button>
@@ -566,7 +566,7 @@
   <!-- MODAL LOGROS -->
   <div class="modal" id="modal-achievements">
     <div class="modal-card">
-      <div style="font-size:1.05rem; font-weight:800; color:var(--gold); margin-bottom:6px;">🏅 Salón de la Fama PRO v2.2.0</div>
+      <div style="font-size:1.05rem; font-weight:800; color:var(--gold); margin-bottom:6px;">🏅 Salón de la Fama PRO v2.2.1</div>
       <p style="font-size:0.7rem; color:var(--text-muted); margin-bottom:10px;">Toca los logros de sobrecarga (+25% a +100%) para desplegar la lista completa de ejercicios que ya los superaron.</p>
       
       <div style="background:rgba(16,185,129,0.12); border:1px solid var(--success); border-radius:12px; padding:12px; margin-bottom:12px; text-align:center;">
@@ -585,7 +585,7 @@
   <!-- MODAL RESPALDO -->
   <div class="modal" id="modal-backup">
     <div class="modal-card">
-      <div style="font-size:1.05rem; font-weight:800; color:var(--primary); margin-bottom:8px;">💾 Respaldo y Fusión Aditiva v2.2.0</div>
+      <div style="font-size:1.05rem; font-weight:800; color:var(--primary); margin-bottom:8px;">💾 Respaldo y Fusión Aditiva v2.2.1</div>
       <div id="storage-status" style="font-size:0.72rem; padding:8px; border-radius:10px; background:#0e172a; border:1px solid var(--card-border); margin-bottom:10px;"></div>
       <p style="font-size:0.72rem; color:var(--text-muted); margin-bottom:12px;">Descarga tus datos completos (incluyendo Avatar y Nivel RPG) o fusiona un JSON previo. Puedes importar el respaldo de Nano y luego el de Maka sin perder datos de ninguno.</p>
       <label style="display:flex; gap:8px; align-items:center; font-size:0.74rem; margin-bottom:10px; padding:8px; border-radius:10px; background:#0e172a; border:1px solid var(--card-border);">
@@ -2119,7 +2119,7 @@
         }
         const msg = (j.error && j.error.message) || `error ${res.status}`;
         if (res.status === 404) { lastErr = msg; continue; } // modelo no disponible: probar el siguiente
-        if (res.status === 400 && /api key/i.test(msg)) throw new Error("La clave de Gemini no es válida. Revísala en 🤖 Conectar Gemini.");
+        if ((res.status === 400 || res.status === 401) && /api key|token/i.test(msg)) throw new Error("Google no aceptó la clave de Gemini. Revisa que la copiaste completa (con el botón de copiar de AI Studio) en 🤖 Conectar Gemini, o crea una nueva.");
         if (res.status === 429) throw new Error("Gemini dice que se llegó al límite por ahora. Espera un rato o usa el plan de pago.");
         if (res.status === 403) throw new Error("Gemini rechazó la clave (permiso). Crea una nueva en Google AI Studio.");
         throw new Error(`Gemini no pudo analizar la foto: ${msg}`);
@@ -2127,9 +2127,10 @@
       throw new Error(`Ningún modelo de Gemini disponible (${lastErr}).`);
     }
     function saveGeminiKey() {
-      const v = (document.getElementById("gemini-key-input").value || "").trim();
+      const v = (document.getElementById("gemini-key-input").value || "").replace(/\s+/g, "");
       if (!v) { alert("Pega primero la clave que copiaste en Google AI Studio."); return; }
-      if (!/^AIza[0-9A-Za-z_\-]{30,}$/.test(v)) { alert("Eso no parece una clave de Gemini (empieza con AIza). Nunca pegues aquí tu contraseña de Google."); return; }
+      // Google AI Studio ahora entrega claves que empiezan con "AQ." (las antiguas empezaban con "AIza")
+      if (!/^(AQ\.|AIza)[0-9A-Za-z_.\-]{20,}$/.test(v)) { alert("Eso no parece una clave de Gemini: las claves de Google AI Studio empiezan con \"AQ.\" (A y Q mayúsculas, y un punto) o, las antiguas, con \"AIza\". Copia la clave completa con el botón de copiar. Nunca pegues aquí tu contraseña de Google."); return; }
       const remember = document.getElementById("gemini-remember").checked;
       try {
         sessionStorage.setItem(GEMINI_KEY_LS, v);
@@ -2146,7 +2147,8 @@
         try {
           const res = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${model}`, { headers: { "x-goog-api-key": key } });
           if (res.status === 404) continue;
-          st.innerHTML = res.ok ? `✅ Gemini funciona (modelo ${fEsc(model)}).` : "❌ La clave no funcionó. Revisa que la copiaste completa.";
+          if (!res.ok) { const j = await res.json().catch(() => ({})); const why = (j.error && (j.error.status || j.error.code)) || res.status; st.innerHTML = `❌ Google no aceptó la clave (${fEsc(why)}). Cópiala de nuevo con el botón de copiar de AI Studio, o crea una nueva.`; return; }
+          st.innerHTML = `✅ Gemini funciona (modelo ${fEsc(model)}).`;
           return;
         } catch (e) { st.innerText = "❌ Sin conexión a internet."; return; }
       }
@@ -3615,7 +3617,7 @@
         const n = Object.keys((currentData[u] && currentData[u].sessionLog) || {}).length;
         return n > 0 ? `${(currentData.userNames && currentData.userNames[u]) || u}: ${n} sesiones` : null;
       }).filter(Boolean).join("\n");
-      alert("✅ ¡Datos fusionados con éxito en v2.2.0!\n" + (resumen || "") + (storageOK ? "" : "\n\n⚠️ Ojo: este navegador no guarda datos. Abre la app en Chrome."));
+      alert("✅ ¡Datos fusionados con éxito en v2.2.1!\n" + (resumen || "") + (storageOK ? "" : "\n\n⚠️ Ojo: este navegador no guarda datos. Abre la app en Chrome."));
       try { renderAll(); } catch (err) { console.error(err); }
       updateStorageStatus();
       closeModal('backup');
