@@ -167,6 +167,9 @@
     .food-row { display: grid; grid-template-columns: 1fr 62px 62px 26px; gap: 5px; align-items: center; margin-bottom: 6px; }
     .food-row input { padding: 6px; font-size: 0.74rem; }
     .food-row-head { font-size: 0.62rem; color: var(--text-muted); }
+    .key-step { display: flex; gap: 8px; align-items: flex-start; margin-bottom: 6px; }
+    .key-n { flex-shrink: 0; width: 22px; height: 22px; border-radius: 50%; background: rgba(56,189,248,0.16); border: 1px solid var(--primary); color: var(--primary); font-weight: 800; font-size: 0.7rem; display: flex; align-items: center; justify-content: center; }
+    .key-pre { font-family: monospace; color: var(--gold); font-size: 0.8rem; }
     .food-status { font-size: 0.72rem; color: var(--text-muted); padding: 6px 0; }
   </style>
 </head>
@@ -406,23 +409,35 @@
       </div>
       <details class="exercise-card">
         <summary style="cursor:pointer; font-weight:700; font-size:0.8rem; color:#fff;">🤖 Conectar Gemini (para la foto del plato)</summary>
-        <div style="font-size:0.72rem; color:var(--text-muted); margin-top:8px; line-height:1.45;">
-          <div id="gemini-state" style="margin-bottom:6px;"></div>
-          1. Abre Google AI Studio y entra con tu cuenta de Google.<br>
-          2. Toca <b>Create API key</b> y cópiala con su botón de copiar. Empieza con <b>AQ.</b> (A y Q mayúsculas, y un punto).<br>
-          3. Pégala aquí y toca Guardar.<br>
-          Si tu proyecto de Google tiene la facturación activada (por ejemplo, para usar los créditos de Google AI Pro), se usa el plan de pago; si no, el gratis.
-          <div style="margin-top:6px; padding:7px 8px; border:1px solid var(--card-border); border-radius:8px; background:var(--bg);">
-            🔒 <b>Privacidad:</b> tu contraseña de Google se escribe solo en la página de Google, nunca en esta app. La app no tiene servidor: la foto viaja cifrada directo de tu teléfono a Google y nada se guarda en GitHub. La clave no va en el respaldo y puedes borrarla o cambiarla en Google AI Studio cuando quieras.
+        <div style="font-size:0.72rem; color:var(--text-muted); margin-top:8px; line-height:1.5;">
+          <div id="gemini-state" style="margin-bottom:8px;"></div>
+          <div class="key-steps">
+            <div class="key-step"><span class="key-n">1</span><div>Toca <b>🔑 Abrir Google AI Studio</b> (aquí abajo). Si te lo pide, entra con tu cuenta de Google. Tu contraseña se escribe ahí, en la página de Google, no en esta app.</div></div>
+            <a class="btn-secondary" style="display:block; text-align:center; margin:2px 0 8px 30px; text-decoration:none;" href="https://aistudio.google.com/apikey" target="_blank" rel="noopener">🔑 Abrir Google AI Studio</a>
+            <div class="key-step"><span class="key-n">2</span><div>Si es tu primera vez, Google te muestra sus condiciones de uso. Léelas y acéptalas si estás de acuerdo: son entre tú y Google.</div></div>
+            <div class="key-step"><span class="key-n">3</span><div>Toca el botón <b>Create API key</b> (en español: <b>Crear clave de API</b>). Si te pregunta por un proyecto, elige el que ya aparece, por ejemplo <b>Default Gemini Project</b>.</div></div>
+            <div class="key-step"><span class="key-n">4</span><div>Aparece tu clave. Empieza con <b class="key-pre">AQ.</b> (A y Q mayúsculas, y un punto). Cópiala completa con el ícono de copiar <b>📋</b> que está al lado.</div></div>
+            <div class="key-step"><span class="key-n">5</span><div>Vuelve a esta app, toca <b>📋 Pegar</b> y después <b>Guardar</b>.</div></div>
           </div>
         </div>
-        <a class="btn-secondary" style="display:block; text-align:center; margin:8px 0; text-decoration:none;" href="https://aistudio.google.com/apikey" target="_blank" rel="noopener">🔑 Abrir Google AI Studio</a>
-        <input type="password" id="gemini-key-input" class="input-box" placeholder="Pega aquí tu clave (empieza con AQ.)" autocomplete="off">
+        <div style="display:flex; gap:6px; margin-top:4px;">
+          <input type="password" id="gemini-key-input" class="input-box" style="flex:1;" placeholder="Tu clave (empieza con AQ.)" autocomplete="off" autocapitalize="off" spellcheck="false">
+          <button class="btn-secondary" onclick="pasteGeminiKey()">📋 Pegar</button>
+          <button class="btn-secondary" onclick="toggleGeminiKeyView(this)" title="Ver u ocultar">👁️</button>
+        </div>
         <label style="display:flex; gap:6px; align-items:center; font-size:0.7rem; color:var(--text-muted); margin-top:6px;"><input type="checkbox" id="gemini-remember"> Recordar la clave en este teléfono (si no, se borra al cerrar la app)</label>
         <div style="display:flex; gap:6px; margin-top:6px;">
           <button class="save-btn" style="flex:2;" onclick="saveGeminiKey()">Guardar</button>
           <button class="btn-secondary" style="flex:1;" onclick="testGeminiKey()">Probar</button>
           <button class="btn-secondary" style="flex:1;" onclick="removeGeminiKey()">Quitar</button>
+        </div>
+        <div style="font-size:0.7rem; color:var(--text-muted); margin-top:8px; line-height:1.5;">
+          <div class="key-step"><span class="key-n">6</span><div>Toca <b>Probar</b>: debe aparecer <b>✅ Gemini funciona</b>. Si no, vuelve a copiar la clave desde AI Studio o crea una nueva.</div></div>
+          <div style="margin-top:6px;"><b>Recomendado:</b> en AI Studio, si tu clave dice <b>Unrestricted</b>, toca <b>Add restrictions</b> → <b>Restrict to Gemini API only</b> → <b>Restrict key</b>. Así la clave solo sirve para Gemini.</div>
+          <div style="margin-top:6px;">Si tu proyecto de Google tiene la facturación activada (por ejemplo, para usar los créditos de Google AI Pro), se usa el plan de pago; si no, el gratis.</div>
+          <div style="margin-top:6px; padding:7px 8px; border:1px solid var(--card-border); border-radius:8px; background:var(--bg);">
+            🔒 <b>Privacidad:</b> tu contraseña de Google se escribe solo en la página de Google, nunca en esta app. La app no tiene servidor: la foto viaja cifrada directo de tu teléfono a Google y nada se guarda en GitHub. La clave no va en el respaldo y puedes borrarla o cambiarla en Google AI Studio cuando quieras.
+          </div>
         </div>
       </details>
     </div>
@@ -2138,6 +2153,20 @@
       } catch (e) { alert("Este navegador no deja guardar la clave."); return; }
       document.getElementById("gemini-key-input").value = "";
       renderFoodView(); alert(remember ? "✅ Clave guardada solo en este teléfono. Toca Probar para revisar que funciona." : "✅ Clave lista hasta que cierres la app. Toca Probar para revisar que funciona.");
+    }
+    async function pasteGeminiKey() {
+      const el = document.getElementById("gemini-key-input");
+      try {
+        const t = await navigator.clipboard.readText();
+        if (t) { el.value = t.replace(/\s+/g, ""); return; }
+      } catch (e) {}
+      el.focus();
+      alert("No pude leer lo copiado. Mantén presionado el cuadro de la clave y elige Pegar.");
+    }
+    function toggleGeminiKeyView(btn) {
+      const el = document.getElementById("gemini-key-input");
+      el.type = el.type === "password" ? "text" : "password";
+      btn.innerText = el.type === "password" ? "👁️" : "🙈";
     }
     function removeGeminiKey() { try { localStorage.removeItem(GEMINI_KEY_LS); sessionStorage.removeItem(GEMINI_KEY_LS); } catch (e) {} renderFoodView(); }
     async function testGeminiKey() {
