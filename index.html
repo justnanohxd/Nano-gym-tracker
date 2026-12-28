@@ -148,6 +148,24 @@
     .win-modal { display: none; position: fixed; inset: 0; background: rgba(0,0,0,0.88); z-index: 300; align-items: center; justify-content: center; padding: 20px; }
     .win-card { background: linear-gradient(135deg, #131d31, #1e293b); border: 2px solid var(--gold); border-radius: 20px; padding: 24px; text-align: center; max-width: 360px; width: 100%; animation: popWin 0.3s cubic-bezier(0.175, 0.885, 0.32, 1.275); }
     @keyframes popWin { 0% { transform: scale(0.6); opacity: 0; } 100% { transform: scale(1); opacity: 1; } }
+
+    /* Alimentación */
+    .food-actions { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 6px; margin-top: 10px; }
+    .food-act { background: var(--bg); border: 1px solid var(--card-border); color: #fff; border-radius: 12px; padding: 10px 4px; font-size: 0.72rem; font-weight: 700; cursor: pointer; display: flex; flex-direction: column; align-items: center; gap: 3px; }
+    .food-act .big { font-size: 1.35rem; }
+    .food-act.primary { border-color: var(--primary); background: rgba(56,189,248,0.1); }
+    .food-macros { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; margin-top: 8px; }
+    .food-macro { background: var(--bg); border: 1px solid var(--card-border); border-radius: 10px; padding: 6px; text-align: center; font-size: 0.66rem; color: var(--text-muted); }
+    .food-macro b { display: block; font-size: 0.9rem; color: #fff; }
+    .food-meal { display: flex; gap: 9px; align-items: flex-start; background: var(--bg); border: 1px solid var(--card-border); border-radius: 12px; padding: 8px; margin-bottom: 7px; }
+    .food-thumb { width: 58px; height: 58px; border-radius: 9px; object-fit: cover; background: #0b1220; flex-shrink: 0; display: flex; align-items: center; justify-content: center; font-size: 1.5rem; }
+    .food-meal-body { flex: 1; min-width: 0; font-size: 0.7rem; color: var(--text-muted); }
+    .food-meal-body strong { color: #fff; font-size: 0.78rem; }
+    .food-del { background: none; border: none; color: var(--text-muted); font-size: 0.9rem; cursor: pointer; padding: 2px 4px; }
+    .food-row { display: grid; grid-template-columns: 1fr 62px 62px 26px; gap: 5px; align-items: center; margin-bottom: 6px; }
+    .food-row input { padding: 6px; font-size: 0.74rem; }
+    .food-row-head { font-size: 0.62rem; color: var(--text-muted); }
+    .food-status { font-size: 0.72rem; color: var(--text-muted); padding: 6px 0; }
   </style>
 </head>
 <body>
@@ -176,6 +194,7 @@
     <button class="nav-btn" onclick="switchMainTab('rpg')">🧬 Perfil RPG</button>
     <button class="nav-btn" onclick="switchMainTab('encyclopedia')">📖 Enciclopedia</button>
     <button class="nav-btn" onclick="switchMainTab('cardio')">🚴 Cardio</button>
+    <button class="nav-btn" onclick="switchMainTab('food')">🍽️ Alimentación</button>
     <button class="nav-btn" onclick="switchMainTab('calendar')">📅 Calendario</button>
     <button class="nav-btn" onclick="switchMainTab('analytics')">📈 Analítica</button>
   </div>
@@ -346,6 +365,85 @@
         <strong style="color:var(--primary); font-size:0.85rem;">📈 Historial de Cardio</strong>
         <div class="canvas-wrapper"><canvas id="cardioCanvas" height="150"></canvas></div>
         <div id="cardio-list" style="font-size:0.72rem; color:var(--text-muted);"></div>
+      </div>
+    </div>
+  </div>
+
+
+  <!-- PANEL: ALIMENTACIÓN -->
+  <div class="view-panel" id="panel-food">
+    <div class="container" style="margin-top: 14px;">
+      <div class="exercise-card">
+        <div style="display:flex; justify-content:space-between; align-items:center; gap:8px;">
+          <span class="slot-label">🍽️ Registro de Alimentación</span>
+          <input type="date" id="food-date" class="input-box" style="width:auto; padding:5px 8px;" onchange="renderFoodView()">
+        </div>
+        <div style="display:flex; align-items:baseline; gap:8px; margin-top:8px;">
+          <span id="food-kcal-total" style="font-size:1.7rem; font-weight:800; color:var(--gold);">0</span>
+          <span style="font-size:0.75rem; color:var(--text-muted);">kcal del día</span>
+          <span id="food-goal-text" style="margin-left:auto; font-size:0.68rem; color:var(--primary); cursor:pointer; text-decoration:underline;" onclick="editFoodGoal()"></span>
+        </div>
+        <div class="ach-prog-wrap" style="margin-top:4px;"><div class="ach-prog-fill" id="food-goal-bar" style="width:0%;"></div></div>
+        <div class="food-macros">
+          <div class="food-macro"><b id="food-p">0 g</b>Proteína</div>
+          <div class="food-macro"><b id="food-c">0 g</b>Carbohidratos</div>
+          <div class="food-macro"><b id="food-f">0 g</b>Grasa</div>
+        </div>
+        <div class="food-actions">
+          <button class="food-act primary" onclick="startFoodPhoto()"><span class="big">📷</span>Foto del plato</button>
+          <button class="food-act" onclick="startFoodBarcode()"><span class="big">🏷️</span>Código de barras</button>
+          <button class="food-act" onclick="openFoodReview({ source: 'manual', items: [{ nombre: '', gramos: 100, kcal: 0, proteina: 0, carbohidratos: 0, grasa: 0 }] })"><span class="big">✍️</span>Manual</button>
+        </div>
+        <input type="file" id="food-photo-input" accept="image/*" capture="environment" style="display:none" onchange="onFoodPhotoPicked(this)">
+        <input type="file" id="food-barcode-input" accept="image/*" capture="environment" style="display:none" onchange="onBarcodePhotoPicked(this)">
+        <div class="food-status" id="food-status"></div>
+      </div>
+      <div class="exercise-card">
+        <strong style="color:var(--primary); font-size:0.85rem;">📋 Comidas del día</strong>
+        <div id="food-list" style="margin-top:8px;"></div>
+      </div>
+      <details class="exercise-card">
+        <summary style="cursor:pointer; font-weight:700; font-size:0.8rem; color:#fff;">🤖 Conectar Gemini (para la foto del plato)</summary>
+        <div style="font-size:0.72rem; color:var(--text-muted); margin-top:8px; line-height:1.45;">
+          <div id="gemini-state" style="margin-bottom:6px;"></div>
+          1. Abre Google AI Studio y entra con tu cuenta de Google.<br>
+          2. Toca <b>Create API key</b> y copia la clave.<br>
+          3. Pégala aquí y toca Guardar.<br>
+          Si tu proyecto de Google tiene la facturación activada (por ejemplo, para usar los créditos de Google AI Pro), se usa el plan de pago; si no, el gratis.
+          La clave queda solo en este teléfono y no va en el respaldo.
+        </div>
+        <a class="btn-secondary" style="display:block; text-align:center; margin:8px 0; text-decoration:none;" href="https://aistudio.google.com/apikey" target="_blank" rel="noopener">🔑 Abrir Google AI Studio</a>
+        <input type="password" id="gemini-key-input" class="input-box" placeholder="Pega aquí tu clave (empieza con AIza…)" autocomplete="off">
+        <div style="display:flex; gap:6px; margin-top:6px;">
+          <button class="save-btn" style="flex:2;" onclick="saveGeminiKey()">Guardar</button>
+          <button class="btn-secondary" style="flex:1;" onclick="testGeminiKey()">Probar</button>
+          <button class="btn-secondary" style="flex:1;" onclick="removeGeminiKey()">Quitar</button>
+        </div>
+      </details>
+    </div>
+  </div>
+
+  <!-- MODAL REVISAR COMIDA -->
+  <div class="modal" id="modal-food">
+    <div class="modal-card">
+      <div style="display:flex; gap:10px; align-items:center; margin-bottom:8px;">
+        <img id="food-review-img" alt="" style="width:70px; height:70px; border-radius:10px; object-fit:cover; display:none;">
+        <div style="flex:1;">
+          <strong id="food-review-title" style="color:#fff; font-size:0.9rem;">Revisa antes de guardar</strong>
+          <div id="food-review-note" style="font-size:0.68rem; color:var(--text-muted); margin-top:2px;"></div>
+        </div>
+      </div>
+      <input type="text" id="food-review-name" class="input-box" placeholder="Nombre del plato (ej. pollo con arroz)">
+      <select id="food-review-meal" class="variant-selector" style="margin-top:6px;">
+        <option value="desayuno">🌅 Desayuno</option><option value="almuerzo">🍛 Almuerzo</option><option value="once">☕ Once</option><option value="cena">🌙 Cena</option><option value="snack">🍎 Snack</option>
+      </select>
+      <div class="food-row food-row-head" style="margin-top:8px;"><span>Alimento</span><span>Gramos</span><span>Kcal</span><span></span></div>
+      <div id="food-review-items"></div>
+      <button class="btn-secondary" style="width:100%; margin:4px 0 8px;" onclick="addFoodReviewItem()">+ Agregar alimento</button>
+      <div id="food-review-total" style="font-size:0.78rem; color:var(--gold); font-weight:700; margin-bottom:10px;"></div>
+      <div style="display:flex; gap:6px;">
+        <button class="save-btn" style="flex:2;" onclick="saveFoodReview()">Guardar comida</button>
+        <button class="btn-secondary" style="flex:1;" onclick="closeModal('food')">Cancelar</button>
       </div>
     </div>
   </div>
@@ -680,6 +778,7 @@
     function ensureUserDefaults(u, userKey) {
       if (!u.selectedVariants) u.selectedVariants = {};
       if (!u.loadSteps) u.loadSteps = {};
+      if (!u.foodLog) u.foodLog = {};
       if (!u.exerciseHistory) u.exerciseHistory = {};
       if (!u.sessionLog) u.sessionLog = {};
       if (!u.baseHistory) u.baseHistory = {};
@@ -1556,7 +1655,7 @@
     }
 
     function switchMainTab(tabId) {
-      const tabs = ['workout', 'rpg', 'encyclopedia', 'cardio', 'calendar', 'analytics'];
+      const tabs = ['workout', 'rpg', 'encyclopedia', 'cardio', 'food', 'calendar', 'analytics'];
       document.querySelectorAll(".main-nav .nav-btn").forEach((btn, i) => {
         btn.classList.toggle("active", tabs[i] === tabId);
       });
@@ -1568,6 +1667,7 @@
       if (tabId === 'calendar') setupCalendarSelectors();
       if (tabId === 'analytics') renderAnalyticsCharts();
       if (tabId === 'cardio') renderCardioView();
+      if (tabId === 'food') renderFoodView();
     }
 
     function switchRoutineDay(day) {
@@ -1873,6 +1973,271 @@
       }
       updateLiveTonnageAndCalories();
       if (typeof showToast === "function") showToast(`Peso puesto en ${weight}`);
+    }
+
+    /* ===== v2.2: Alimentación (foto con Gemini, código de barras con Open Food Facts, manual) ===== */
+    const GEMINI_KEY_LS = "nano_gym_gemini_key"; // solo en este teléfono, fuera del respaldo
+    const GEMINI_MODELS = ["gemini-2.5-flash-lite", "gemini-flash-lite-latest", "gemini-3.1-flash-lite"];
+    const FOOD_MEAL_NAMES = { desayuno: "🌅 Desayuno", almuerzo: "🍛 Almuerzo", once: "☕ Once", cena: "🌙 Cena", snack: "🍎 Snack" };
+    let foodReview = null;
+
+    function fEsc(t) { return String(t == null ? "" : t).replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c])); }
+    function fNum(v) { const n = parseFloat(String(v == null ? "" : v).replace(",", ".")); return isFinite(n) ? n : 0; }
+    function fRound(v) { return Math.round(v); }
+    function getGeminiKey() { try { return localStorage.getItem(GEMINI_KEY_LS) || ""; } catch (e) { return ""; } }
+    function foodDate() { const el = document.getElementById("food-date"); if (el && !el.value) el.value = ymdLocal(new Date()); return el ? el.value : ymdLocal(new Date()); }
+    function mealByHour() { const h = new Date().getHours(); return h < 11 ? "desayuno" : h < 16 ? "almuerzo" : h < 20 ? "once" : "cena"; }
+    function setFoodStatus(t) { const el = document.getElementById("food-status"); if (el) el.innerHTML = t || ""; }
+
+    // --- fotos guardadas en el teléfono (IndexedDB), no en el respaldo ---
+    function foodDB() {
+      return new Promise((res, rej) => {
+        if (!window.indexedDB) return rej(new Error("sin IndexedDB"));
+        const rq = indexedDB.open("nano_gym_fotos", 1);
+        rq.onupgradeneeded = () => rq.result.createObjectStore("fotos");
+        rq.onsuccess = () => res(rq.result);
+        rq.onerror = () => rej(rq.error);
+      });
+    }
+    async function foodPhotoPut(id, dataUrl) { try { const db = await foodDB(); await new Promise((r, j) => { const tx = db.transaction("fotos", "readwrite"); tx.objectStore("fotos").put(dataUrl, id); tx.oncomplete = r; tx.onerror = () => j(tx.error); }); } catch (e) {} }
+    async function foodPhotoGet(id) { try { const db = await foodDB(); return await new Promise(r => { const q = db.transaction("fotos").objectStore("fotos").get(id); q.onsuccess = () => r(q.result || null); q.onerror = () => r(null); }); } catch (e) { return null; } }
+    async function foodPhotoDel(id) { try { const db = await foodDB(); db.transaction("fotos", "readwrite").objectStore("fotos").delete(id); } catch (e) {} }
+
+    function fileToImage(file) {
+      return new Promise((res, rej) => { const url = URL.createObjectURL(file); const img = new Image(); img.onload = () => res(img); img.onerror = () => rej(new Error("No pude leer la foto")); img.src = url; });
+    }
+    function imageToJpeg(img, maxSide, q) {
+      const sc = Math.min(1, maxSide / Math.max(img.naturalWidth || img.width, img.naturalHeight || img.height));
+      const c = document.createElement("canvas");
+      c.width = Math.round((img.naturalWidth || img.width) * sc); c.height = Math.round((img.naturalHeight || img.height) * sc);
+      c.getContext("2d").drawImage(img, 0, 0, c.width, c.height);
+      return c.toDataURL("image/jpeg", q);
+    }
+
+    // --- vista ---
+    function renderFoodView() {
+      const date = foodDate();
+      const u = getData()[currentUser];
+      const meals = (u.foodLog && u.foodLog[date]) || [];
+      const tot = meals.reduce((a, m) => ({ kcal: a.kcal + fNum(m.kcal), p: a.p + fNum(m.proteina), c: a.c + fNum(m.carbohidratos), f: a.f + fNum(m.grasa) }), { kcal: 0, p: 0, c: 0, f: 0 });
+      document.getElementById("food-kcal-total").innerText = fRound(tot.kcal).toLocaleString("es-CL");
+      document.getElementById("food-p").innerText = `${fRound(tot.p)} g`;
+      document.getElementById("food-c").innerText = `${fRound(tot.c)} g`;
+      document.getElementById("food-f").innerText = `${fRound(tot.f)} g`;
+      const goal = fNum(u.foodGoal);
+      document.getElementById("food-goal-text").innerText = goal ? `Meta: ${goal.toLocaleString("es-CL")} kcal` : "Poner meta diaria";
+      document.getElementById("food-goal-bar").style.width = goal ? `${Math.min(100, Math.round(tot.kcal / goal * 100))}%` : "0%";
+      const order = ["desayuno", "almuerzo", "once", "cena", "snack"];
+      const sorted = meals.map((m, i) => ({ m, i })).sort((a, b) => order.indexOf(a.m.comida) - order.indexOf(b.m.comida) || String(a.m.hora).localeCompare(String(b.m.hora)));
+      document.getElementById("food-list").innerHTML = sorted.length ? sorted.map(({ m, i }) => `
+        <div class="food-meal">
+          ${m.fotoId ? `<img class="food-thumb" data-foto="${fEsc(m.fotoId)}" alt="">` : `<div class="food-thumb">${m.fuente === "barcode" ? "🏷️" : "🍽️"}</div>`}
+          <div class="food-meal-body">
+            <div style="display:flex; justify-content:space-between; gap:6px;"><strong>${fEsc(m.nombre || "Comida")}</strong><span style="color:var(--gold); font-weight:800; white-space:nowrap;">${fRound(fNum(m.kcal))} kcal</span></div>
+            <div>${FOOD_MEAL_NAMES[m.comida] || ""} · ${fEsc(m.hora || "")} · P ${fRound(fNum(m.proteina))} · C ${fRound(fNum(m.carbohidratos))} · G ${fRound(fNum(m.grasa))}</div>
+            <div style="margin-top:2px;">${(m.items || []).map(it => `${fEsc(it.nombre)} (${fRound(fNum(it.gramos))} g)`).join(" · ")}</div>
+          </div>
+          <button class="food-del" title="Borrar" onclick="deleteFoodEntry('${date}', ${i})">🗑️</button>
+        </div>`).join("") : `<div class="food-status">Todavía no hay comidas este día. Saca una foto al plato o escanea un código de barras.</div>`;
+      document.querySelectorAll("#food-list img[data-foto]").forEach(async img => { const d = await foodPhotoGet(img.dataset.foto); if (d) img.src = d; else img.replaceWith(Object.assign(document.createElement("div"), { className: "food-thumb", innerText: "🍽️" })); });
+      const st = document.getElementById("gemini-state");
+      if (st) st.innerHTML = getGeminiKey() ? "✅ Gemini conectado en este teléfono." : "⚪ Gemini sin conectar: la foto del plato quedará guardada, pero tendrás que escribir los alimentos tú.";
+    }
+    function editFoodGoal() {
+      const data = getData(); const u = data[currentUser];
+      const v = prompt("Meta diaria de calorías (deja vacío para quitarla):", u.foodGoal || "");
+      if (v === null) return;
+      const n = fNum(v);
+      if (n > 0) u.foodGoal = Math.round(n); else delete u.foodGoal;
+      saveData(data); renderFoodView();
+    }
+    function deleteFoodEntry(date, idx) {
+      const data = getData(); const u = data[currentUser];
+      const list = (u.foodLog && u.foodLog[date]) || [];
+      const m = list[idx]; if (!m) return;
+      if (!confirm(`¿Borrar "${m.nombre || "esta comida"}"?`)) return;
+      if (m.fotoId) foodPhotoDel(m.fotoId);
+      list.splice(idx, 1);
+      if (!list.length) delete u.foodLog[date];
+      saveData(data); renderFoodView();
+    }
+
+    // --- foto del plato ---
+    function startFoodPhoto() { document.getElementById("food-photo-input").click(); }
+    async function onFoodPhotoPicked(input) {
+      const file = input.files && input.files[0]; input.value = "";
+      if (!file) return;
+      try {
+        const img = await fileToImage(file);
+        const thumb = imageToJpeg(img, 360, 0.72);
+        const forAI = imageToJpeg(img, 896, 0.8);
+        const key = getGeminiKey();
+        if (!key) {
+          setFoodStatus("Gemini no está conectado, así que anota los alimentos tú (abajo puedes conectarlo).");
+          openFoodReview({ source: "foto", thumb, items: [{ nombre: "", gramos: 100, kcal: 0, proteina: 0, carbohidratos: 0, grasa: 0 }] });
+          return;
+        }
+        const hint = prompt("¿Quieres agregar un detalle para que la estimación sea más exacta? (ej. \"2 huevos y media palta\"). Puedes dejarlo vacío.", "") || "";
+        setFoodStatus("🤖 Analizando la foto con Gemini…");
+        const r = await geminiAnalyzeFood(forAI.split(",")[1], hint, key);
+        setFoodStatus("");
+        openFoodReview({ source: "foto", thumb, nombre: r.plato || "", nota: r.nota || "Calorías estimadas por Gemini a partir de la foto: revisa los gramos.", items: (r.items && r.items.length) ? r.items : [{ nombre: "", gramos: 100, kcal: 0, proteina: 0, carbohidratos: 0, grasa: 0 }] });
+      } catch (e) {
+        setFoodStatus(`⚠️ ${fEsc(e.message || e)}`);
+      }
+    }
+    async function geminiAnalyzeFood(b64, hint, key) {
+      const prompt = "Eres nutricionista. Mira la foto e identifica cada alimento o bebida visible. Para cada uno estima la porción en gramos y, para esa porción, las kcal y los gramos de proteína, carbohidratos y grasa. Usa nombres en español de Chile. Pon en 'plato' un nombre corto para la comida completa. Si no hay comida en la foto, deja items vacío y explícalo en 'nota'." + (hint ? ` Dato del usuario sobre la foto: ${hint}` : "");
+      const body = {
+        contents: [{ parts: [{ text: prompt }, { inline_data: { mime_type: "image/jpeg", data: b64 } }] }],
+        generationConfig: {
+          temperature: 0.2, responseMimeType: "application/json",
+          responseSchema: { type: "OBJECT", properties: {
+            plato: { type: "STRING" }, nota: { type: "STRING" },
+            items: { type: "ARRAY", items: { type: "OBJECT", properties: { nombre: { type: "STRING" }, gramos: { type: "NUMBER" }, kcal: { type: "NUMBER" }, proteina: { type: "NUMBER" }, carbohidratos: { type: "NUMBER" }, grasa: { type: "NUMBER" } }, required: ["nombre", "gramos", "kcal", "proteina", "carbohidratos", "grasa"] } }
+          }, required: ["items"] }
+        }
+      };
+      let lastErr = null;
+      for (const model of GEMINI_MODELS) {
+        let res;
+        try {
+          res = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent`, { method: "POST", headers: { "Content-Type": "application/json", "x-goog-api-key": key }, body: JSON.stringify(body) });
+        } catch (e) { throw new Error("No hay conexión a internet para analizar la foto."); }
+        const j = await res.json().catch(() => ({}));
+        if (res.ok) {
+          const txt = (((j.candidates || [])[0] || {}).content || {}).parts ? j.candidates[0].content.parts.map(pt => pt.text || "").join("") : "";
+          try { return JSON.parse(txt); } catch (e) { throw new Error("Gemini respondió algo que no pude leer. Prueba de nuevo."); }
+        }
+        const msg = (j.error && j.error.message) || `error ${res.status}`;
+        if (res.status === 404) { lastErr = msg; continue; } // modelo no disponible: probar el siguiente
+        if (res.status === 400 && /api key/i.test(msg)) throw new Error("La clave de Gemini no es válida. Revísala en 🤖 Conectar Gemini.");
+        if (res.status === 429) throw new Error("Gemini dice que se llegó al límite por ahora. Espera un rato o usa el plan de pago.");
+        if (res.status === 403) throw new Error("Gemini rechazó la clave (permiso). Crea una nueva en Google AI Studio.");
+        throw new Error(`Gemini no pudo analizar la foto: ${msg}`);
+      }
+      throw new Error(`Ningún modelo de Gemini disponible (${lastErr}).`);
+    }
+    function saveGeminiKey() {
+      const v = (document.getElementById("gemini-key-input").value || "").trim();
+      if (!v) { alert("Pega primero la clave que copiaste en Google AI Studio."); return; }
+      try { localStorage.setItem(GEMINI_KEY_LS, v); } catch (e) { alert("Este navegador no deja guardar la clave."); return; }
+      document.getElementById("gemini-key-input").value = "";
+      renderFoodView(); alert("✅ Clave guardada en este teléfono. Toca Probar para revisar que funciona.");
+    }
+    function removeGeminiKey() { try { localStorage.removeItem(GEMINI_KEY_LS); } catch (e) {} renderFoodView(); }
+    async function testGeminiKey() {
+      const key = getGeminiKey(); if (!key) { alert("Primero guarda una clave."); return; }
+      const st = document.getElementById("gemini-state"); st.innerText = "Probando…";
+      for (const model of GEMINI_MODELS) {
+        try {
+          const res = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${model}`, { headers: { "x-goog-api-key": key } });
+          if (res.status === 404) continue;
+          st.innerHTML = res.ok ? `✅ Gemini funciona (modelo ${fEsc(model)}).` : "❌ La clave no funcionó. Revisa que la copiaste completa.";
+          return;
+        } catch (e) { st.innerText = "❌ Sin conexión a internet."; return; }
+      }
+      st.innerText = "❌ No encontré un modelo de Gemini disponible para esta clave.";
+    }
+
+    // --- código de barras ---
+    function startFoodBarcode() {
+      if ("BarcodeDetector" in window) { document.getElementById("food-barcode-input").click(); return; }
+      askBarcodeNumber();
+    }
+    function askBarcodeNumber() {
+      const code = prompt("Escribe el número del código de barras (los dígitos bajo las barras):", "");
+      if (code && code.replace(/\D/g, "").length >= 6) lookupBarcode(code.replace(/\D/g, ""));
+    }
+    async function onBarcodePhotoPicked(input) {
+      const file = input.files && input.files[0]; input.value = "";
+      if (!file) return;
+      try {
+        setFoodStatus("🔎 Leyendo el código de barras…");
+        const img = await fileToImage(file);
+        const det = new BarcodeDetector({ formats: ["ean_13", "ean_8", "upc_a", "upc_e"] });
+        const codes = await det.detect(img);
+        if (!codes.length) { setFoodStatus("No encontré un código en la foto. Acércate más y que salga derecho, o escríbelo."); askBarcodeNumber(); return; }
+        lookupBarcode(codes[0].rawValue);
+      } catch (e) { setFoodStatus(""); askBarcodeNumber(); }
+    }
+    async function lookupBarcode(code) {
+      setFoodStatus(`🔎 Buscando el producto ${fEsc(code)} en Open Food Facts…`);
+      try {
+        const res = await fetch(`https://world.openfoodfacts.org/api/v2/product/${encodeURIComponent(code)}.json?fields=product_name,product_name_es,brands,nutriments,serving_quantity`);
+        const j = await res.json();
+        if (!j || j.status !== 1 || !j.product) { setFoodStatus(`No encontré el código ${fEsc(code)} en Open Food Facts. Puedes anotarlo a mano.`); openFoodReview({ source: "barcode", codigo: code, items: [{ nombre: "", gramos: 100, kcal: 0, proteina: 0, carbohidratos: 0, grasa: 0 }] }); return; }
+        const p = j.product, n = p.nutriments || {};
+        const kcal100 = n["energy-kcal_100g"] != null ? fNum(n["energy-kcal_100g"]) : fNum(n["energy_100g"]) / 4.184;
+        const g = fNum(p.serving_quantity) || 100;
+        const name = [p.product_name_es || p.product_name || `Producto ${code}`, p.brands ? `(${String(p.brands).split(",")[0]})` : ""].join(" ").trim();
+        setFoodStatus("");
+        openFoodReview({ source: "barcode", codigo: code, nombre: name, nota: `Datos por 100 g de Open Food Facts; ajusta los gramos que comiste.${!n["energy-kcal_100g"] && !n["energy_100g"] ? " Este producto no trae calorías: anótalas tú." : ""}`,
+          items: [{ nombre: name, gramos: g, kcal: kcal100 * g / 100, proteina: fNum(n.proteins_100g) * g / 100, carbohidratos: fNum(n.carbohydrates_100g) * g / 100, grasa: fNum(n.fat_100g) * g / 100 }] });
+      } catch (e) { setFoodStatus("No pude conectarme a Open Food Facts. Revisa tu internet o anótalo a mano."); }
+    }
+
+    // --- revisar y guardar ---
+    function openFoodReview(r) {
+      foodReview = { source: r.source, thumb: r.thumb || null, codigo: r.codigo || null,
+        items: (r.items || []).map(it => { const g = fNum(it.gramos) || 100; return { nombre: it.nombre || "", gramos: g, per: { kcal: fNum(it.kcal) / g, proteina: fNum(it.proteina) / g, carbohidratos: fNum(it.carbohidratos) / g, grasa: fNum(it.grasa) / g } }; }) };
+      const img = document.getElementById("food-review-img");
+      img.style.display = r.thumb ? "block" : "none"; if (r.thumb) img.src = r.thumb;
+      document.getElementById("food-review-title").innerText = r.source === "foto" ? "📷 Revisa la foto" : r.source === "barcode" ? "🏷️ Revisa el producto" : "✍️ Comida a mano";
+      document.getElementById("food-review-note").innerText = r.nota || (r.source === "manual" ? "Escribe cada alimento, sus gramos y calorías." : "");
+      document.getElementById("food-review-name").value = r.nombre || "";
+      document.getElementById("food-review-meal").value = mealByHour();
+      renderFoodReviewItems();
+      document.getElementById("modal-food").style.display = "block";
+    }
+    function renderFoodReviewItems() {
+      document.getElementById("food-review-items").innerHTML = foodReview.items.map((it, i) => `
+        <div class="food-row">
+          <input class="input-box" value="${fEsc(it.nombre)}" placeholder="Alimento" oninput="foodReview.items[${i}].nombre=this.value">
+          <input class="input-box" type="number" inputmode="decimal" value="${fRound(it.gramos)}" oninput="onFoodGramsChange(${i}, this.value)">
+          <input class="input-box" type="number" inputmode="decimal" id="food-kcal-${i}" value="${fRound(it.per.kcal * it.gramos)}" oninput="onFoodKcalChange(${i}, this.value)">
+          <button class="food-del" onclick="foodReview.items.splice(${i},1); renderFoodReviewItems();">✖</button>
+        </div>`).join("");
+      updateFoodReviewTotal();
+    }
+    function onFoodGramsChange(i, v) {
+      const it = foodReview.items[i]; it.gramos = Math.max(0, fNum(v));
+      const k = document.getElementById(`food-kcal-${i}`); if (k) k.value = fRound(it.per.kcal * it.gramos);
+      updateFoodReviewTotal();
+    }
+    function onFoodKcalChange(i, v) {
+      const it = foodReview.items[i]; const g = it.gramos || 1; const newK = Math.max(0, fNum(v));
+      const oldK = it.per.kcal * g;
+      if (oldK > 0) { const f = newK / oldK; it.per.proteina *= f; it.per.carbohidratos *= f; it.per.grasa *= f; }
+      it.per.kcal = newK / g; updateFoodReviewTotal();
+    }
+    function addFoodReviewItem() { foodReview.items.push({ nombre: "", gramos: 100, per: { kcal: 0, proteina: 0, carbohidratos: 0, grasa: 0 } }); renderFoodReviewItems(); }
+    function foodReviewTotals() {
+      return foodReview.items.reduce((a, it) => ({ kcal: a.kcal + it.per.kcal * it.gramos, proteina: a.proteina + it.per.proteina * it.gramos, carbohidratos: a.carbohidratos + it.per.carbohidratos * it.gramos, grasa: a.grasa + it.per.grasa * it.gramos }), { kcal: 0, proteina: 0, carbohidratos: 0, grasa: 0 });
+    }
+    function updateFoodReviewTotal() {
+      const t = foodReviewTotals();
+      document.getElementById("food-review-total").innerText = `Total: ${fRound(t.kcal)} kcal · P ${fRound(t.proteina)} g · C ${fRound(t.carbohidratos)} g · G ${fRound(t.grasa)} g`;
+    }
+    async function saveFoodReview() {
+      if (!foodReview) return;
+      const items = foodReview.items.filter(it => it.nombre.trim() || it.per.kcal > 0).map(it => ({ nombre: it.nombre.trim() || "Alimento", gramos: fRound(it.gramos), kcal: fRound(it.per.kcal * it.gramos), proteina: Math.round(it.per.proteina * it.gramos * 10) / 10, carbohidratos: Math.round(it.per.carbohidratos * it.gramos * 10) / 10, grasa: Math.round(it.per.grasa * it.gramos * 10) / 10 }));
+      if (!items.length) { alert("Agrega al menos un alimento."); return; }
+      const t = items.reduce((a, it) => ({ kcal: a.kcal + it.kcal, proteina: a.proteina + it.proteina, carbohidratos: a.carbohidratos + it.carbohidratos, grasa: a.grasa + it.grasa }), { kcal: 0, proteina: 0, carbohidratos: 0, grasa: 0 });
+      const id = `f${Date.now().toString(36)}${Math.random().toString(36).slice(2, 6)}`;
+      const now = new Date();
+      const entry = { id, comida: document.getElementById("food-review-meal").value, hora: `${String(now.getHours()).padStart(2, "0")}:${String(now.getMinutes()).padStart(2, "0")}`,
+        nombre: document.getElementById("food-review-name").value.trim() || items.map(it => it.nombre).slice(0, 3).join(", "), fuente: foodReview.source,
+        kcal: t.kcal, proteina: Math.round(t.proteina * 10) / 10, carbohidratos: Math.round(t.carbohidratos * 10) / 10, grasa: Math.round(t.grasa * 10) / 10, items };
+      if (foodReview.codigo) entry.codigo = foodReview.codigo;
+      if (foodReview.thumb) { entry.fotoId = id; await foodPhotoPut(id, foodReview.thumb); }
+      const data = getData(); const u = data[currentUser];
+      if (!u.foodLog) u.foodLog = {};
+      const date = foodDate();
+      (u.foodLog[date] = u.foodLog[date] || []).push(entry);
+      saveData(data);
+      closeModal("food"); foodReview = null; setFoodStatus("");
+      renderFoodView();
     }
 
     function onCustomExerciseChange(sIdx, newName) {
@@ -3186,6 +3551,16 @@
             }
 
             if (impU.selectedVariants) Object.assign(currentData[u].selectedVariants, impU.selectedVariants);
+            if (impU.foodLog) {
+              if (!currentData[u].foodLog) currentData[u].foodLog = {};
+              for (const fd in impU.foodLog) {
+                const cur = currentData[u].foodLog[fd] || [];
+                const ids = new Set(cur.map(m => m.id));
+                (impU.foodLog[fd] || []).forEach(m => { if (!ids.has(m.id)) cur.push(m); });
+                currentData[u].foodLog[fd] = cur;
+              }
+            }
+            if (impU.foodGoal) currentData[u].foodGoal = impU.foodGoal;
             if (impU.loadSteps) currentData[u].loadSteps = Object.assign(currentData[u].loadSteps || {}, impU.loadSteps);
             if (impU.avatar) Object.assign(currentData[u].avatar, impU.avatar);
             if (impU.vouchers) currentData[u].vouchers = impU.vouchers;
